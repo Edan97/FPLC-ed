@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FPLC-ed · ÄKTA result to chromatogram &amp; CSV</title>
+  <title>FPLC-ed · ÄKTA result to notebook page</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="vendor/jszip.min.js"></script>
   <script type="module" src="js/app.js"></script>
@@ -12,7 +12,7 @@
   <header class="top">
     <div>
       <h1>FPLC-ed</h1>
-      <p class="lede">Process a UNICORN result export (<code>.zip</code>) into chromatogram and CSVs.</p>
+      <p class="lede">A UNICORN result export (<code>.zip</code>) to the notebook page: figures, method, fractions and the block to paste.</p>
     </div>
     <div class="top-actions">
       <details class="howto">
@@ -46,72 +46,12 @@
     </section>
 
     <div id="workspace" class="workspace" hidden>
-      <aside class="options">
-        <fieldset>
-          <legend>Curves</legend>
-          <p class="hint">Plotted in the PNG and included in the “selected curves” CSV.
-            <button type="button" class="link" id="curves-default">Default</button> ·
-            <button type="button" class="link" id="curves-none">None</button></p>
-          <div id="curve-list" class="curve-list"></div>
-        </fieldset>
 
-        <fieldset>
-          <legend>Chromatogram</legend>
-          <label class="row">Layout
-            <select id="layout">
-              <option value="overlay" selected>Overlay</option>
-              <option value="stacked">Stacked</option>
-            </select>
-          </label>
-          <label class="row">Volume range
-            <select id="range-preset"></select>
-          </label>
-          <div class="row pair">
-            <label>From <input id="xmin" type="number" step="any" inputmode="decimal"> ml</label>
-            <label>to <input id="xmax" type="number" step="any" inputmode="decimal"> ml</label>
-          </div>
-          <label class="check"><input type="checkbox" id="show-phases" checked> Mark method phases</label>
-          <label class="check"><input type="checkbox" id="show-fractions" checked> Mark fractions</label>
-          <label class="row">Title <input id="title" type="text"></label>
-          <label class="check"><input type="checkbox" id="show-subtitle" checked> Column, system and date under title</label>
-          <label class="row">Size
-            <select id="size">
-              <option value="1600x900">16:9 (slides)</option>
-              <option value="1600x800">2:1 (wide)</option>
-              <option value="1600x1200">4:3</option>
-              <option value="1200x1200">Square</option>
-            </select>
-          </label>
-          <label class="row">Resolution
-            <select id="res">
-              <option value="1">Standard (1600 px wide)</option>
-              <option value="2" selected>High (3200 px wide)</option>
-            </select>
-          </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>CSV</legend>
-          <label class="check"><input type="checkbox" id="add-time"> Add time column (min)</label>
-          <label class="check"><input type="checkbox" id="add-cv"> Add column volumes (CV) column</label>
-          <label class="check"><input type="checkbox" id="csv-range"> Limit CSVs to the volume range above</label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Download</legend>
-          <label class="check"><input type="checkbox" name="out" value="png" checked> Chromatogram (PNG)</label>
-          <label class="check"><input type="checkbox" name="out" value="selected" checked> Selected curves (CSV)</label>
-          <label class="check"><input type="checkbox" name="out" value="all" checked> All curves (CSV)</label>
-          <label class="check"><input type="checkbox" name="out" value="method" checked> Method &amp; run log (TXT)</label>
-          <button type="button" id="download" class="primary">Download</button>
-          <p class="hint" id="download-note"></p>
-        </fieldset>
-      </aside>
-
-      <section class="results">
-        <div class="preview card">
+      <!-- 1. the whole run -->
+      <section class="figure-row" aria-labelledby="h-overview">
+        <div class="card figure">
           <div class="card-head">
-            <h2>Chromatogram</h2>
+            <h2 id="h-overview">Whole run</h2>
             <button type="button" class="copy" id="copy-chart">Copy image</button>
           </div>
           <div class="canvas-wrap" id="canvas-wrap">
@@ -120,38 +60,178 @@
             <div id="tooltip" class="tooltip" hidden></div>
           </div>
         </div>
+        <aside class="options">
+          <fieldset>
+            <legend>Curves</legend>
+            <p class="hint">Plotted in both figures.
+              <button type="button" class="link" id="curves-default">Default</button> ·
+              <button type="button" class="link" id="curves-none">None</button></p>
+            <div id="curve-list" class="curve-list"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Figures</legend>
+            <label class="row">Layout
+              <select id="layout">
+                <option value="overlay" selected>Overlay</option>
+                <option value="stacked">Stacked</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="show-phases" checked> Mark method phases</label>
+            <label class="check"><input type="checkbox" id="show-fractions" checked> Mark fractions</label>
+            <label class="row">Title <input id="title" type="text"></label>
+            <label class="check"><input type="checkbox" id="show-subtitle" checked> Column, system and date under title</label>
+            <label class="row">Size
+              <select id="size">
+                <option value="1600x900">16:9 (slides)</option>
+                <option value="1600x800">2:1 (wide)</option>
+                <option value="1600x1200">4:3</option>
+                <option value="1200x1200">Square</option>
+              </select>
+            </label>
+          </fieldset>
+        </aside>
+      </section>
 
-        <div class="card">
+      <!-- 2. the elution -->
+      <section class="figure-row" aria-labelledby="h-focus">
+        <div class="card figure">
           <div class="card-head">
-            <h2>Run</h2>
+            <h2 id="h-focus">Elution</h2>
+            <button type="button" class="copy" id="copy-chart2">Copy image</button>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap2">
+            <canvas id="chart2"></canvas>
+            <div id="crosshair2" class="crosshair" hidden></div>
+            <div id="tooltip2" class="tooltip" hidden></div>
+          </div>
+        </div>
+        <aside class="options">
+          <fieldset>
+            <legend>Range</legend>
+            <label class="row">Show
+              <select id="range-preset"></select>
+            </label>
+            <div class="row pair">
+              <label>From <input id="xmin" type="number" step="any" inputmode="decimal"> ml</label>
+              <label>to <input id="xmax" type="number" step="any" inputmode="decimal"> ml</label>
+            </div>
+            <p class="hint" id="range-note"></p>
+          </fieldset>
+        </aside>
+      </section>
+
+      <!-- 3. the method -->
+      <section class="card" aria-labelledby="h-method">
+        <div class="card-head">
+          <h2 id="h-method">Method</h2>
+        </div>
+        <p class="hint" id="method-note"></p>
+        <h3>Inlets and buffers</h3>
+        <p class="hint">Remembered from the last time you named a buffer for an inlet.</p>
+        <table id="inlet-table" class="data narrow">
+          <thead><tr><th>Inlet</th><th>Buffer</th><th>Used</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h3>Summary of the phases</h3>
+        <div class="scroll-x"><table id="summary-table" class="data"><thead></thead><tbody></tbody></table></div>
+        <h3>Phases</h3>
+        <p class="hint">Tick the phases that go into the notebook block. Rows starting <em>Ran:</em> are what the run did; the rest is what the method asked for.</p>
+        <div id="phase-tables" class="phase-tables"></div>
+      </section>
+
+      <!-- 4. the fractions -->
+      <section class="card" aria-labelledby="h-fractions">
+        <div class="card-head">
+          <h2 id="h-fractions">Fractions</h2>
+        </div>
+        <div class="controls-inline">
+          <label>Baseline for the areas
+            <select id="baseline"></select>
+          </label>
+          <label>UV path length
+            <input id="path-cm" type="number" min="0" step="any" inputmode="decimal"> cm
+          </label>
+          <span class="hint" id="path-note"></span>
+        </div>
+        <p class="hint" id="fraction-note"></p>
+        <div class="scroll-x">
+          <table id="fraction-table" class="data fractions"><thead></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <!-- 5. the notebook block -->
+      <section class="card" aria-labelledby="h-notebook">
+        <div class="card-head">
+          <h2 id="h-notebook">Notebook block</h2>
+        </div>
+        <div class="notebook">
+          <form id="notebook-form" class="nb-form" autocomplete="off" onsubmit="return false">
+            <h3>Yours to type</h3>
+            <div id="form-typed" class="nb-fields"></div>
+            <p id="construct-suggestion" class="suggestion" hidden></p>
+            <h3>Filled in for you</h3>
+            <p class="hint">Remembered from the last use, read from the export, or derived. Change any of them. Clear a derived box to let it work itself out again.</p>
+            <div id="form-auto" class="nb-fields"></div>
+            <h3>After the column</h3>
+            <label class="stack">Handling paragraph
+              <textarea id="handling" rows="5"></textarea>
+            </label>
+            <p class="hint">Filled in from the kept fractions and the form: <code>{fractions}</code>
+              <code>{elution_volume}</code> <code>{storage_buffer}</code> <code>{desalting_column}</code>.
+              Your wording is remembered.</p>
+          </form>
+          <div class="nb-block">
+            <div class="nb-actions">
+              <button type="button" id="copy-block" class="primary">Copy for notebook</button>
+              <button type="button" id="copy-block-text" class="btn">Copy text and tables</button>
+              <span id="copy-status" class="copy-status" role="status"></span>
+            </div>
+            <p class="hint">Copy for notebook puts the tables and both figures on the clipboard in one go. If the notebook
+              keeps the tables but not the images, use Copy text and tables, then paste each figure with the
+              Copy image button above it. Edit anything in the block below before copying; changing the form or a tick
+              afterwards rebuilds the block.</p>
+            <p id="block-dirty" class="block-dirty" hidden>The block has been edited by hand, so the form is no longer applied to it.
+              <button type="button" class="link" id="rebuild-block">Rebuild from the form</button></p>
+            <div id="block" class="block" contenteditable="true" spellcheck="false" aria-label="Notebook block, editable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- the rest: older outputs and the run in full -->
+      <details class="card more">
+        <summary>Downloads, method text and run log</summary>
+        <div class="more-body">
+          <fieldset>
+            <legend>Download</legend>
+            <label class="check"><input type="checkbox" name="out" value="png" checked> Whole-run chromatogram (PNG)</label>
+            <label class="check"><input type="checkbox" name="out" value="png2"> Elution chromatogram (PNG)</label>
+            <label class="check"><input type="checkbox" name="out" value="selected" checked> Selected curves (CSV)</label>
+            <label class="check"><input type="checkbox" name="out" value="all" checked> All curves (CSV)</label>
+            <label class="check"><input type="checkbox" name="out" value="method" checked> Method &amp; run log (TXT)</label>
+            <label class="row">Resolution
+              <select id="res">
+                <option value="1">Standard (1600 px wide)</option>
+                <option value="2" selected>High (3200 px wide)</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="add-time"> Add time column (min) to the CSVs</label>
+            <label class="check"><input type="checkbox" id="add-cv"> Add column volumes (CV) column to the CSVs</label>
+            <label class="check"><input type="checkbox" id="csv-range"> Limit CSVs to the elution range above</label>
+            <button type="button" id="download" class="primary">Download</button>
+            <p class="hint" id="download-note"></p>
+          </fieldset>
+
+          <div class="card-head">
+            <h3>Run</h3>
             <button type="button" class="copy" id="copy-run">Copy</button>
           </div>
           <dl id="run-info" class="kv"></dl>
-        </div>
 
-        <div class="card">
           <div class="card-head">
-            <h2>Method</h2>
+            <h3>Method as text</h3>
             <button type="button" class="copy" id="copy-method" title="Copies inlets and phases as plain text">Copy</button>
           </div>
-          <details class="buffers" open>
-            <summary>Buffers on each line (optional)</summary>
-            <p class="hint">Typed buffers appear in the summary below, in what you copy, and in the TXT download.
-              Lines left blank stay empty.</p>
-            <table id="inlet-table" class="data">
-              <thead><tr><th>Inlet</th><th>Buffer</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </details>
-          <h3>Inlets used</h3>
           <ul id="inlet-list" class="inlets"></ul>
-          <div id="fractions-block">
-            <h3>Fractions</h3>
-            <div class="scroll-x">
-              <table id="fraction-table" class="data"><thead></thead><tbody></tbody></table>
-            </div>
-          </div>
-          <h3>Phases</h3>
           <ol id="phase-list" class="phases"></ol>
           <details>
             <summary>Method variables (<span id="var-count">0</span>)</summary>
@@ -171,7 +251,7 @@
             </div>
           </details>
         </div>
-      </section>
+      </details>
     </div>
   </main>
 

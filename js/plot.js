@@ -283,7 +283,9 @@ export function drawChromatogram(canvas, result, opts) {
   }
   const sx = (x) => left + ((x - xmin) / (xmax - xmin)) * (right - left);
   font(ctx, FS.tick);
-  const xLabelW = ctx.measureText(String(Math.round(Math.max(Math.abs(xmin), Math.abs(xmax))))).width;
+  // Room for a tick label with the decimals a narrow range needs (10.25, not 10).
+  const xDecimals = xmax - xmin < 10 ? 2 : xmax - xmin < 100 ? 1 : 0;
+  const xLabelW = ctx.measureText(Math.max(Math.abs(xmin), Math.abs(xmax)).toFixed(xDecimals)).width;
   const xt = niceTicks(xmin, xmax, Math.max(5, Math.floor((right - left) / (xLabelW + 28))));
 
   // ---------------------------------------------------------------- header

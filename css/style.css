@@ -32,11 +32,11 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text-primary);
-  font: 15px/1.45 var(--font);
+  font: 14px/1.45 var(--font);
 }
 code { font-size: 0.92em; }
-h1 { margin: 0; font-size: 2.4rem; line-height: 1.1; }
-h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
+h2 { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 600; }
 
 .top {
   display: flex;
@@ -102,16 +102,23 @@ button.primary:disabled { opacity: 0.5; cursor: default; }
 #pick[hidden] { display: none; }
 
 .workspace {
-  display: grid;
-  grid-template-columns: 330px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 1.25rem;
   margin-top: 1.25rem;
-  align-items: start;
 }
 .workspace[hidden] { display: none; }
-@media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
 
-.options { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 1rem; }
+/* a figure with its controls beside it, the figure the main thing */
+.figure-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 1000px) { .figure-row { grid-template-columns: 1fr; } }
+
+.options { display: flex; flex-direction: column; gap: 1rem; }
 fieldset {
   margin: 0;
   background: var(--surface);
@@ -142,7 +149,7 @@ select, input[type="text"], input[type="number"] {
   min-width: 0;
 }
 
-.curve-list { max-height: 330px; overflow-y: auto; margin: 0 -0.25rem; padding: 0 0.25rem; }
+.curve-list { max-height: 260px; overflow-y: auto; margin: 0 -0.25rem; padding: 0 0.25rem; }
 .curve-list label { display: flex; align-items: center; gap: 0.45rem; margin: 0.2rem 0; }
 .swatch { width: 18px; height: 3px; border-radius: 2px; flex: none; }
 .curve-list .unit { color: var(--text-muted); font-size: 0.85rem; margin-left: auto; }
@@ -264,3 +271,62 @@ details.buffers { margin: 0 0 0.5rem; }
 .howto-panel ol { margin: 0; padding-left: 1.2rem; }
 .howto-panel li { margin: 0.2rem 0; }
 .under-drop { display: flex; justify-content: flex-end; margin-top: 0.6rem; }
+
+/* ---- method, fractions, notebook block ---- */
+.card-head h3 { margin: 0; }
+.hint code, .nb-form code { font-size: 0.85em; }
+h4 { margin: 0; font-size: 0.95rem; }
+table.data.narrow { width: auto; min-width: 28rem; }
+table.data.narrow td:nth-child(3) { color: var(--text-secondary); white-space: nowrap; padding-left: 1rem; }
+#summary-table td, #summary-table th { white-space: nowrap; }
+.phase-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: 0.75rem 1.25rem; align-items: start; }
+.phase { border: 1px solid var(--hairline); border-radius: 8px; padding: 0.5rem 0.75rem 0.6rem; min-width: 0; }
+.phase-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+.phase-head .check { margin: 0; }
+.phase-head .kind { color: var(--text-muted); font-size: 0.85rem; margin-left: auto; }
+table.phase-table td { padding-right: 0.5rem; vertical-align: top; }
+table.phase-table td:first-child { color: var(--text-secondary); width: 40%; }
+table.phase-table tr.ran td { color: var(--text-primary); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+table.phase-table tr.ran td:first-child { color: var(--accent); }
+.controls-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-bottom: 0.25rem; }
+.controls-inline label { display: inline-flex; align-items: center; gap: 0.4rem; }
+.controls-inline input[type="number"] { width: 5rem; }
+#fraction-table td, #fraction-table th { white-space: nowrap; }
+#fraction-table tr.sat td { background: color-mix(in srgb, var(--error) 10%, transparent); }
+#fraction-table td:last-child { color: var(--error); }
+
+.notebook { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 1000px) { .notebook { grid-template-columns: 1fr; } }
+.nb-form h3:first-child { margin-top: 0; }
+.nb-fields { display: grid; gap: 0.5rem; }
+label.field, label.stack { display: grid; gap: 0.15rem; }
+label.field .lab { color: var(--text-secondary); font-size: 0.85rem; }
+label.field .src { color: var(--text-muted); margin-left: 0.25rem; }
+label.field input, label.stack textarea { width: 100%; }
+#form-typed input:placeholder-shown { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--page)); }
+textarea { font: inherit; color: inherit; background: var(--page); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.45rem; resize: vertical; }
+.suggestion { margin: 0.4rem 0 0; color: var(--text-secondary); }
+.nb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.nb-actions button.primary { margin-top: 0; width: auto; }
+.copy-status { color: var(--text-secondary); }
+.block-dirty { margin: 0.4rem 0; color: var(--text-secondary); }
+.block {
+  background: #ffffff;
+  color: #0b0b0b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  max-height: 70vh;
+  overflow: auto;
+}
+/* the block carries no classes or styles of its own; this is how it looks on the page only */
+.block h2 { font-size: 1.05rem; margin: 1.1rem 0 0.4rem; }
+.block h3 { font-size: 0.95rem; margin: 0.9rem 0 0.3rem; }
+.block p { margin: 0.25rem 0; }
+.block table { border-collapse: collapse; margin: 0.3rem 0 0.6rem; font-size: 0.9rem; }
+.block th, .block td { border: 1px solid #c9c8c0; padding: 0.2rem 0.5rem; text-align: left; vertical-align: top; }
+.block th { background: #f1f0ea; font-weight: 600; }
+.block img { max-width: 100%; height: auto; }
+details.more > summary { font-weight: 600; color: var(--text-primary); }
+.more-body { margin-top: 0.75rem; }
+.more-body fieldset { margin-bottom: 1rem; max-width: 26rem; }

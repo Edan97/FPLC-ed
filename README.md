@@ -1,11 +1,28 @@
 # FPLC-ed
 
+This is the `bdb` branch: the version served inside the lab's database site (BDB) at `/fplc/`. `main` is the
+standalone tool at the address below and does not change. This branch adds the notebook page: the page is
+laid out as the whole-run chromatogram, a chromatogram zoomed on the elution, the method (programmed and ran,
+a table per phase), the fraction table (areas, kept ticks) and one block to paste into the lab notebook,
+with a form for what only the scientist knows. The export reader, plotting, CSVs and TXT download are the same
+as on `main`.
+
 Publicly available FPLC data processor. Drop in a Cytiva UNICORN result export (`.zip`) and get a
 chromatogram PNG and tidy CSVs. Everything runs in your browser and files are never uploaded.
 
 **Use it:** https://edan97.github.io/FPLC-ed/
 
 ## What you get
+
+- **Notebook block:** header table, run, inlets and buffers, method summary and per-phase tables, both
+  figures, the kept fractions and a handling paragraph, copied in one go (`Copy for notebook`, tables and
+  images) or without the images (`Copy text and tables`, then `Copy image` on each figure). Typed fields start
+  empty; cell line, harvest volume, loading method, desalting column, storage buffer, the buffer for each inlet
+  and the handling wording are remembered in this browser (localStorage). `window.fplcNotebook.fillForm({construct,
+  pairing, lot, cellLine, titre, mw, ext})` lets the database fill those fields; the page makes no network calls.
+- **Fractions:** per fraction, the trapezoid area of each recorded UV wavelength over its volume range, minus a
+  chosen baseline (level at the start of the phase by default). A flat-topped trace is marked saturated. With
+  molecular weight and extinction coefficient, an on-screen mg estimate uses the UV path length from the export.
 
 - **Chromatogram (PNG):** the curves you tick, as a UNICORN-style overlay (default) or stacked panels, with
   method phases and fractions marked. Choose the volume range (or jump to a phase), title and size.
@@ -38,6 +55,10 @@ A zip that contains one or more result zips (e.g. a folder you zipped up) also w
 | `js/table.js` | Fixed-step tables and CSV writing |
 | `js/plot.js` | Chromatogram rendering (shared by the preview and the PNG) |
 | `js/summary.js` | Inlets used and per-phase volumes, from the run log |
+| `js/method.js` | The method as programmed (phases, settings, lengths) against what ran |
+| `js/areas.js` | Fraction areas, baselines, flat-top detection, mass estimate |
+| `js/focus.js` | Range of the elution figure |
+| `js/notebook.js` | The form, remembered values, and the notebook block (HTML and text) |
 | `vendor/jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1 for reading zips in the browser |
 | `tests/` | Tests for the lab-book summary on a Protein A purification and two desalting runs, plus edge cases |
 | `python/` | The original Python reader/CLI (`unicorn-export`) and [notes on the file format](python/docs/FILE_FORMAT.md) |
