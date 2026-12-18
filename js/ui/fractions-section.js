@@ -1,6 +1,7 @@
 // The Fractions section: the baseline and path length for the areas and the molecule for the mass
-// estimate (panel), and the fraction table with its kept ticks (sheet). A fraction clicked on the
-// plot is kept or let go and picked in the table; a row clicked is picked on the plot.
+// estimate (panel), and the fraction table with its kept ticks (the Fractions part). A fraction
+// clicked on a figure is picked in the table (and, while Fractions is chosen, kept or let go); a
+// row clicked is picked on the figures.
 import { BASELINES, MAX_DEFAULT_KEPT, isElutionFraction, pathLength, whole, fixed } from "../areas.js";
 import { mixText } from "../summary.js";
 import { changed } from "../store.js";
@@ -62,14 +63,18 @@ export function mountFractions(store) {
         attrs: { "aria-label": `Keep fraction ${f.name}` },
         on: {
           click: (e) => e.stopPropagation(),
-          change: (e) => store.set((x) => ({ ...x, kept: { ...x.kept, [i]: e.target.checked }, pickedFraction: i })),
+          change: (e) => store.set((x) => ({ ...x, kept: { ...x.kept, [i]: e.target.checked }, pickedFraction: i, pickedFrom: "fractions" })),
         },
       });
       return h("tr", {
         className: f.saturated ? "sat" : "",
         dataset: { pick: String(i) },
         attrs: { "aria-selected": String(s.pickedFraction === i) },
-        on: { click: () => store.set((x) => ({ ...x, pickedFraction: x.pickedFraction === i ? null : i })) },
+        on: {
+          click: () => store.set((x) => (x.pickedFraction === i
+            ? { ...x, pickedFraction: null, pickedFrom: null }
+            : { ...x, pickedFraction: i, pickedFrom: "fractions" })),
+        },
       }, h("td", {}, box), cols.map((c) => h("td", { className: c.num ? "num" : c.flag ? "flag" : "" }, c.value(f))));
     }));
   }
@@ -104,9 +109,6 @@ export function mountFractions(store) {
       $("kept-note").textContent = fractions.keptByDefault
         ? `${kept} of ${fractions.length} kept. The elution fractions start kept.`
         : `${kept} of ${fractions.length} kept. With more than ${MAX_DEFAULT_KEPT} elution fractions none starts kept.`;
-      if (s.pickedFraction != null && changed(s, before, "pickedFraction")) {
-        $("fraction-table").tBodies[0].rows[s.pickedFraction]?.scrollIntoView({ block: "nearest" });
-      }
     }
     lastFractions = fractions;
   };

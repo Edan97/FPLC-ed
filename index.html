@@ -71,7 +71,7 @@
                   <button type="button" class="btn" id="open-another-2">Open another export</button>
                   <button type="button" class="btn quiet" id="reset">Clear the page</button>
                 </div>
-                <p class="hint">Or drop another export on the chromatogram.</p>
+                <p class="hint">Or drop another export on the right-hand column.</p>
               </div>
             </div>
             <p class="hint" style="margin-top:16px"><a href="https://github.com/Edan97/FPLC-ed" style="color:inherit">Source on GitHub</a></p>
@@ -165,7 +165,7 @@
               <button type="button" class="btn primary" id="copy-block">Copy for notebook</button>
               <p class="hint">Tables and both figures, in one go.</p>
               <button type="button" class="btn" id="copy-block-text">Copy text and tables</button>
-              <p class="hint">Without the figures, for a notebook that drops pasted images. Then copy each figure from Overview and Elution.</p>
+              <p class="hint">Without the figures, for a notebook that drops pasted images. Then copy each figure from its part above.</p>
               <p class="copy-status" id="copy-status" role="status"></p>
             </div>
             <div class="group">
@@ -184,71 +184,101 @@
       </div>
     </aside>
 
-    <main class="bench-main" id="main">
-      <section class="plot-area" id="plot-area" aria-label="Chromatogram">
-        <div class="plot-bar" id="plot-bar" hidden></div>
-        <div class="plot-fit" id="plot-fit" hidden>
-          <canvas class="chart" id="chart"></canvas>
-          <div class="crosshair" id="crosshair" hidden></div>
-          <div class="drag-box" id="drag-box" hidden></div>
-          <div class="tooltip" id="tooltip" hidden></div>
-          <div class="nb-figures" id="nb-figures" hidden>
-            <figure><figcaption>A. Purification chromatogram</figcaption><img id="nb-fig-overview" alt="Chromatogram of the whole run"></figure>
-            <figure><figcaption>B. Elution profile</figcaption><img id="nb-fig-focus" alt="Chromatogram zoomed on the elution"></figure>
-          </div>
+    <main class="bench-main" id="main" tabindex="-1">
+      <!-- before a file: the column is where one is dropped -->
+      <section class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a UNICORN result export">
+        <input id="file" type="file" accept=".zip,application/zip" hidden>
+        <p class="drop-title">Drop a UNICORN result <code>.zip</code> here</p>
+        <p class="drop-sub">or <span class="link-like">choose a file</span>. A zip of result zips also works.</p>
+      </section>
+
+      <!-- once loaded: every part of the run in order, one scrolling column -->
+      <section class="part" data-part="run" id="part-run" aria-labelledby="h-run" hidden>
+        <div class="part-bar">
+          <h2 id="h-run">Run</h2>
+          <span class="seg" id="run-views" role="group" aria-label="Show">
+            <button type="button" class="btn" data-run-view="details">Details</button><button type="button" class="btn" data-run-view="variables">Method variables</button><button type="button" class="btn" data-run-view="log">Run log</button>
+          </span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="run"></span>
+          <button type="button" class="btn" id="copy-run">Copy</button>
         </div>
-        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a UNICORN result export">
-          <input id="file" type="file" accept=".zip,application/zip" hidden>
-          <p class="drop-title">Drop a UNICORN result <code>.zip</code> here</p>
-          <p class="drop-sub">or <span class="link-like" style="color:var(--accent);text-decoration:underline">choose a file</span>. A zip of result zips also works.</p>
+        <div id="run-table" class="hscroll part-body"></div>
+      </section>
+
+      <section class="part figure-part" data-part="overview" id="part-overview" aria-labelledby="h-overview" hidden>
+        <div class="part-bar">
+          <h2 id="h-overview">Overview</h2>
+          <span class="part-note" id="overview-note"></span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="overview"></span>
         </div>
-        <div class="hint-bar">
-          <p class="hidden-text" id="hint-live" aria-live="polite" aria-atomic="true"></p>
-          <p class="hint-now" aria-hidden="true"><span class="hint-tool" id="hint-tool">Run</span><span class="hint-text" id="hint-text"></span></p>
-          <p class="hint-summary" id="hint-summary"></p>
+        <div class="figure-box" data-figure="overview">
+          <canvas class="chart"></canvas>
+          <div class="crosshair" hidden></div>
+          <div class="drag-box" hidden></div>
+          <div class="tooltip" hidden></div>
         </div>
       </section>
-      <div class="sheet-divider" id="divider" role="separator" aria-orientation="horizontal" aria-label="Height of the tables" aria-controls="sheet" tabindex="0" hidden></div>
-      <section class="sheet" id="sheet" aria-label="Tables" hidden>
-        <div class="sheet-tabs" role="tablist" aria-label="Tables" id="sheet-tabs"></div>
-        <div class="sheet-body" role="tabpanel" id="tab-run" data-tab="run" aria-labelledby="tab-button-run" tabindex="0">
-          <div class="sheet-bar">
-            <span class="seg" id="run-views" role="group" aria-label="Show">
-              <button type="button" class="btn" data-run-view="details">Details</button><button type="button" class="btn" data-run-view="variables">Method variables</button><button type="button" class="btn" data-run-view="log">Run log</button>
-            </span>
-            <span class="spacer"></span>
-            <button type="button" class="btn" id="copy-run">Copy</button>
-          </div>
-          <div id="run-table"></div>
+
+      <section class="part figure-part" data-part="elution" id="part-elution" aria-labelledby="h-elution" hidden>
+        <div class="part-bar">
+          <h2 id="h-elution">Elution</h2>
+          <span class="part-note" id="elution-note"></span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="elution"></span>
         </div>
-        <div class="sheet-body" role="tabpanel" id="tab-method" data-tab="method" aria-labelledby="tab-button-method" tabindex="0" hidden>
-          <div class="sheet-bar">
-            <p class="sheet-note" id="method-sheet-note"></p>
-            <span class="spacer"></span>
-            <button type="button" class="btn" id="copy-method">Copy as text</button>
-          </div>
-          <div class="method-sheet">
-            <div class="summary-wrap"><table class="data summary nowrap" id="summary-table"><thead></thead><tbody></tbody></table></div>
-            <div class="phase-tables" id="phase-tables"></div>
-          </div>
+        <div class="figure-box" data-figure="focus">
+          <canvas class="chart"></canvas>
+          <div class="crosshair" hidden></div>
+          <div class="drag-box" hidden></div>
+          <div class="tooltip" hidden></div>
         </div>
-        <div class="sheet-body" role="tabpanel" id="tab-fractions" data-tab="fractions" aria-labelledby="tab-button-fractions" tabindex="0" hidden>
-          <div class="sheet-bar">
-            <p class="sheet-note" id="fraction-note"></p>
-            <span class="spacer"></span>
-            <button type="button" class="btn" id="copy-fractions">Copy</button>
-          </div>
-          <table class="data nowrap" id="fraction-table"><thead></thead><tbody></tbody></table>
+      </section>
+
+      <section class="part" data-part="method" id="part-method" aria-labelledby="h-method" hidden>
+        <div class="part-bar">
+          <h2 id="h-method">Method</h2>
+          <span class="part-note" id="method-sheet-note"></span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="method"></span>
+          <button type="button" class="btn" id="copy-method">Copy as text</button>
         </div>
-        <div class="sheet-body" role="tabpanel" id="tab-notebook" data-tab="notebook" aria-labelledby="tab-button-notebook" tabindex="0" hidden>
-          <div class="sheet-bar">
-            <p class="sheet-note">The block as it will be pasted. Edit it here before copying; a change made elsewhere afterwards rebuilds it.</p>
-            <p class="block-dirty" id="block-dirty" hidden>Edited by hand, so the form is not applied.
-              <button type="button" class="link" id="rebuild-block">Rebuild from the form</button></p>
+        <div class="part-body">
+          <div class="hscroll"><table class="data summary nowrap" id="summary-table"><thead></thead><tbody></tbody></table></div>
+          <div class="phase-tables" id="phase-tables"></div>
+        </div>
+      </section>
+
+      <section class="part" data-part="fractions" id="part-fractions" aria-labelledby="h-fractions" hidden>
+        <div class="part-bar">
+          <h2 id="h-fractions">Fractions</h2>
+          <span class="part-note" id="fraction-note"></span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="fractions"></span>
+          <button type="button" class="btn" id="copy-fractions">Copy</button>
+        </div>
+        <div class="part-body hscroll" id="fraction-scroll"><table class="data nowrap" id="fraction-table"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="part" data-part="notebook" id="part-notebook" aria-labelledby="h-notebook" hidden>
+        <div class="part-bar">
+          <h2 id="h-notebook">Notebook</h2>
+          <span class="part-note">The block as it will be pasted. Edit it here before copying.</span>
+          <span class="spacer"></span>
+          <span class="part-extra" data-extra="notebook"></span>
+          <p class="block-dirty" id="block-dirty" hidden>Edited by hand. <button type="button" class="link" id="rebuild-block">Rebuild</button></p>
+        </div>
+        <div class="part-body">
+          <div class="nb-figures" id="nb-figures">
+            <figure><figcaption>A. Purification chromatogram</figcaption><img id="nb-fig-overview" alt="Chromatogram of the whole run" hidden></figure>
+            <figure><figcaption>B. Elution profile</figcaption><img id="nb-fig-focus" alt="Chromatogram zoomed on the elution" hidden></figure>
           </div>
           <div id="block" class="block" contenteditable="true" spellcheck="false" aria-label="Notebook block, editable"></div>
         </div>
       </section>
+      <div class="dock" id="dock"><p class="dock-error" id="dock-error" role="alert" hidden></p><button type="button" class="btn jump" id="jump" hidden></button></div>
+      <p class="hidden-text" id="section-live" aria-live="polite" aria-atomic="true"></p>
     </main>
   </div>
 </div>

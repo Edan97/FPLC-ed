@@ -3,16 +3,22 @@
 This is the `bdb` branch: the version served inside the lab's database site (BDB) at `/fplc/`. `main` is the
 standalone tool at the address below and does not change. On this branch the page is a workbench laid out like
 gel-ed's: a strip of sections on the left (Run, Overview, Elution, Method, Fractions, Notebook), the chosen
-section's panel beside it, the chromatogram in the middle with that section's buttons over it, and a sheet of
-tables (Run, Method, Fractions, Notebook) under it. Choosing a section brings its table forward; clicking a tab
-opens its section. Overview and Elution zoom by dragging across the plot; Method marks the phase picked; in
-Fractions a click on the plot keeps a fraction or lets it go. Notebook copies one block to paste into the lab
-notebook: the run, the method (buffer per inlet, the phases ticked), the kept fractions, both figures and a
-handling paragraph. The entry's header table (construct, lot, titre and so on) is not produced here. Downloads
+section's panel beside it, and on the right one column that scrolls through every part of the run in the same
+order: the run's details, the two figures at the proportions they are copied at, the method tables, the
+fraction table, and the notebook block with its two figures side by side. Choosing a section scrolls the column
+to its part; scrolling the column by hand chooses the section whose part crosses a line a third of the way down
+(with 24 px of slack, so a boundary near the line does not flicker), unless a panel field is being typed in.
+Dragging across either figure zooms it. A click on a figure picks the phase and the fraction under it, and their
+rows are marked in the tables; a row picked in a table is shaded on the figures. While Fractions is the chosen
+section, a click on a fraction also keeps it or lets it go. When the other end of a pick is out of view, a small
+link at the foot of the column goes there; nothing scrolls by itself. Notebook copies one block to paste into
+the lab notebook: the run, the method (buffer per inlet, the phases ticked), the kept fractions, both figures and
+a handling paragraph. The entry's header table (construct, lot, titre and so on) is not produced here. Downloads
 (PNGs, CSVs, the method and run log) are in the top bar's Download menu.
 
 The page fills the window (`.frame`, `height: 100vh`); the hosting site's header script shortens `.frame` by its
-own height.
+own height. Only the right-hand column scrolls; wide tables scroll sideways in their own box, and a table's
+header row stays at the top of the column while the table is read.
 
 Publicly available FPLC data processor. Drop in a Cytiva UNICORN result export (`.zip`) and get a
 chromatogram PNG and tidy CSVs. Everything runs in your browser and files are never uploaded.
@@ -23,7 +29,7 @@ chromatogram PNG and tidy CSVs. Everything runs in your browser and files are ne
 
 - **Notebook block:** the run, inlets and buffers, method summary and per-phase tables, both figures, the kept
   fractions and a handling paragraph, copied in one go (`Copy for notebook`, tables and images) or without the
-  images (`Copy text and tables`, then `Copy image` in Overview and Elution). The buffer for each inlet, the
+  images (`Copy text and tables`, then `Copy image` on each figure). The buffer for each inlet, the
   handling wording and its optional storage buffer and desalting column are remembered in this browser
   (localStorage). The page makes no network calls.
 - **Fractions:** per fraction, the trapezoid area of each recorded UV wavelength over its volume range, minus a
@@ -66,7 +72,7 @@ A zip that contains one or more result zips (e.g. a folder you zipped up) also w
 | `js/areas.js` | Fraction areas, baselines, flat-top detection, mass estimate |
 | `js/focus.js` | Range of the elution figure |
 | `js/notebook.js` | The handling paragraph, remembered values, and the notebook block (HTML and text) |
-| `js/workbench.js`, `js/store.js` | Sections, sheet tabs and the folded panel; the one state store |
+| `js/workbench.js`, `js/store.js` | Sections, following the scrolled column, the folded panel; the one state store |
 | `js/hits.js` | What a click or drag on the plot is over |
 | `js/app.js`, `js/ui/` | The page: each region subscribed to the store |
 | `vendor/jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1 for reading zips in the browser |

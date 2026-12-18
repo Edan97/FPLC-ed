@@ -1,6 +1,6 @@
-/* FPLC-ed's colours, laid out as a workbench after gel-ed's (one screen: a strip of sections, the
-   chosen section's panel, the chromatogram with a bar over it and a hint line under it, and a
-   sheet of tables under that). 8 px between regions and at the edges, regions on a tinted
+/* FPLC-ed's colours, laid out as a workbench after gel-ed's: a strip of sections and the chosen
+   section's panel stay put on the left; on the right one column scrolls through every part of the
+   run in order (run, overview, elution, method, fractions, notebook), and the strip follows it. 8 px between regions and at the edges, regions on a tinted
    surface with 8 px corners and no borders, 12 px from a region's edge to its first text. */
 :root {
   color-scheme: light;
@@ -59,7 +59,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .frame { --panel-column: var(--panel-width); display: grid; grid-template-rows: 48px minmax(0, 1fr); height: 100vh; min-height: 600px; }
 .bench { display: grid; grid-template-columns: 56px var(--panel-column) minmax(0, 1fr); gap: 8px; padding: 8px; min-height: 0; transition: grid-template-columns 0.15s ease; }
 .frame[data-panel="folded"] { --panel-column: 0px; }
-.bench-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; transition: margin-left 0.15s ease; }
+.bench-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; transition: margin-left 0.15s ease; }
+.bench-main:focus { outline: none; }
 .frame[data-panel="folded"] .bench-main { margin-left: -8px; }
 .frame[data-panel="folded"] .panel { visibility: hidden; transition: visibility 0s linear 0.15s; }
 @media (prefers-reduced-motion: reduce) {
@@ -202,18 +203,23 @@ label.field input { width: 100%; }
 .copy-status { margin: 0; color: var(--text-secondary); font-size: 13px; }
 .copy-status:empty { display: none; }
 
-/* ---- the middle: the chromatogram, with its bar over it and the hint line under it */
-.plot-area { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; min-width: 0; background: var(--region); border-radius: 8px; overflow: hidden; }
-.plot-area.over { outline: 2px solid var(--accent); outline-offset: -2px; }
-.plot-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 12px; min-width: 0; overflow: hidden; }
-.plot-bar > * { flex: none; }
-.plot-bar .spacer { flex: 1; }
-.view-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto !important; min-width: 0; }
-.view-note { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto !important; min-width: 0; }
-.plot-fit { position: relative; flex: 1; min-height: 240px; background: var(--stage); overflow: hidden; }
-.plot-fit canvas.chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.plot-fit[data-drag="range"] canvas.chart { cursor: col-resize; }
-.plot-fit[data-click="pick"] canvas.chart { cursor: pointer; }
+/* ---- the parts of the right-hand column: each on the surface, with a bar holding its name and actions */
+.part { flex: none; background: var(--region); border-radius: 8px; min-width: 0; container: part / inline-size; }
+.part-bar { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 12px; flex-wrap: wrap; }
+.part-bar h2 { flex: none; }
+.part-bar .spacer { flex: 1; }
+.part-note { color: var(--text-muted); font-size: 12px; line-height: 16px; min-width: 0; }
+.part-note:empty { display: none; }
+.part-extra { display: inline-flex; align-items: center; gap: 8px; }
+.part-extra:empty { display: none; }
+.part-body { padding: 0 12px 12px; }
+.jump { font-size: 12px; }
+
+/* a figure, at the proportions it is copied at; the canvas is sized by js/ui/stage.js to fit the
+   column's width and, at most, the column's height less its bar */
+.figure-box { position: relative; margin: 0 12px 12px; background: var(--stage); border-radius: 4px; overflow: hidden; }
+.figure-box canvas.chart { display: block; margin: 0 auto; touch-action: none; cursor: crosshair; }
+.figure-box[data-drag="range"] canvas.chart { cursor: col-resize; }
 .crosshair { position: absolute; width: 1px; background: rgba(11, 11, 11, 0.35); pointer-events: none; }
 .drag-box { position: absolute; pointer-events: none; background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid var(--accent); border-width: 0 1px; }
 .tooltip {
@@ -223,52 +229,42 @@ label.field input { width: 100%; }
 .tooltip .t-head { color: #52514e; margin-bottom: 2px; }
 .tooltip .t-row { display: flex; align-items: center; gap: 6px; }
 .tooltip .t-val { margin-left: auto; padding-left: 16px; }
-/* the Notebook section: the two figures as they go into the block, side by side */
-.nb-figures { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; align-items: center; }
-.nb-figures figure { margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; height: 100%; justify-content: center; }
+
+/* the Notebook part: the two figures side by side as they will be copied, then the block */
+.nb-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
+.nb-figures figure { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .nb-figures figcaption { font-size: 12px; line-height: 16px; color: var(--text-secondary); }
-.nb-figures img { display: block; max-width: 100%; max-height: calc(100% - 24px); object-fit: contain; object-position: left center; border-radius: 4px; box-shadow: 0 0 0 1px var(--hairline); background: #fff; }
-/* before a run: the middle is where a file is dropped */
+.nb-figures img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--hairline); background: #fff; }
+
+/* the dock: kept at the foot of the column, out of the flow; a link to the other end of a pick,
+   and an error that would otherwise only be in the Run panel */
+.dock { position: sticky; bottom: 0; height: 0; margin-top: -8px; flex: none; z-index: 6; display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; padding-right: 12px; }
+.dock > * { transform: translateY(-12px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+.dock .jump { background: var(--field); }
+.dock .jump:hover { background: var(--accent-soft); }
+.dock-error { margin: 0; max-width: 60%; padding: 6px 12px; border-radius: 8px; background: var(--field); color: var(--error); font-size: 13px; line-height: 18px; }
+
+/* before a run: the column is where a file is dropped */
 .dropzone {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 12px;
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 2px dashed var(--border); border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: border-color 0.12s;
+  background: var(--region);
 }
-.dropzone:hover, .dropzone:focus-visible, .plot-area.over .dropzone { border-color: var(--accent); outline: none; }
+.dropzone:hover, .dropzone:focus-visible, .bench-main.over .dropzone { border-color: var(--accent); outline: none; }
+.bench-main.over .part { outline: 2px solid var(--accent); outline-offset: -2px; }
 .drop-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
 .drop-sub { margin: 8px 0 0; color: var(--text-secondary); }
-.hint-bar { flex: none; display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 4px 12px; font-size: 12px; line-height: 16px; color: var(--text-muted); }
-.hint-now { flex: 0 1 auto; display: flex; gap: 8px; min-width: 0; margin: 0; white-space: nowrap; }
-.hint-tool { flex: none; font-weight: 600; color: var(--text-primary); }
-.hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
-.hint-summary { flex: 1; margin: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.link-like { color: var(--accent); text-decoration: underline; }
 
-/* ---- the sheet: a row of tabs over one table at a time, the same height for every section */
-.sheet-divider { position: relative; flex: none; height: 8px; margin: -8px 0; cursor: row-resize; touch-action: none; border-radius: 4px; }
-.sheet-divider::before { content: ""; position: absolute; inset: -4px 0; }
-.sheet-divider::after { content: ""; position: absolute; top: 2px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border); }
-.sheet-divider:hover::after, .sheet-divider:active::after, .sheet-divider:focus-visible::after { background: var(--accent); }
-.sheet-divider:focus-visible { outline: none; }
-.sheet { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 136px; background: var(--region); border-radius: 8px; overflow: hidden; min-width: 0; height: clamp(176px, 34%, 380px); }
-.sheet-tabs { flex: none; display: flex; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
-.sheet-tabs [role="tab"] {
-  position: relative; height: 40px; padding: 0 10px; border: 0; background: none; cursor: pointer;
-  font: 400 14px/20px var(--font); color: var(--text-secondary);
-}
-.sheet-tabs [role="tab"]:hover { color: var(--text-primary); }
-.sheet-tabs [role="tab"][aria-selected="true"] { font-weight: 600; color: var(--accent); }
-.sheet-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 1px; background: var(--accent); }
-.sheet-tabs [role="tab"]:focus-visible { outline-offset: -4px; }
-.sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; scroll-padding-top: 40px; }
-.sheet-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 40px; padding: 4px 0; background: var(--region); }
-.sheet-bar .spacer { flex: 1; }
-.sheet-note { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 16px; }
-.sheet-note:empty { display: none; }
-
-/* tables in the sheet: hairlines, a header row that stays in view */
+/* tables: hairlines; wide ones scroll sideways in their own box. The header row is kept in view
+   by js/ui/shell.js (a box that scrolls sideways cannot use position: sticky against the column). */
+.hscroll { overflow-x: auto; }
 table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 18px; }
 table.data th, table.data td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
 table.data th { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
-table.data thead th { position: sticky; top: 40px; z-index: 1; background: var(--region); }
+table.data thead { position: relative; z-index: 2; }
+table.data thead th { background: var(--region); }
+table.data thead.stuck th { box-shadow: 0 1px 0 var(--hairline); }
 table.data .num { text-align: right; }
 table.data.nowrap td { white-space: nowrap; }
 table.data tbody tr[data-pick] { cursor: pointer; }
@@ -281,15 +277,9 @@ table.kv { width: auto; }
 table.kv th { width: 9rem; }
 table.kv td { overflow-wrap: anywhere; }
 
-/* the Method tab: the phases' summary beside each phase's settings, as the method editor lays them out */
-.method-sheet { display: grid; grid-template-columns: max-content minmax(18rem, 1fr); gap: 0 24px; align-items: start; }
-.summary-wrap { position: sticky; top: 40px; z-index: 1; background: var(--region); overflow-x: auto; }
-@container sheet (max-width: 940px) {
-  .method-sheet { grid-template-columns: 1fr; }
-  .summary-wrap { position: static; }
-}
-.sheet { container: sheet / inline-size; }
-.phase-tables { display: flex; flex-direction: column; gap: 4px; }
+/* the Method part: the phases' summary, then each phase's settings, two columns where there is room */
+.phase-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 8px 24px; align-items: start; margin-top: 16px; }
+@container part (max-width: 760px) { .phase-tables { grid-template-columns: 1fr; } }
 .phase-table { border-radius: 6px; padding: 0 8px 4px; }
 .phase-table[aria-current="true"] { background: var(--accent-soft); }
 .phase-table h4 { margin: 0; padding: 8px 0 2px; font-size: 13px; line-height: 18px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
@@ -297,11 +287,10 @@ table.kv td { overflow-wrap: anywhere; }
 .phase-table table.data td:first-child { color: var(--text-secondary); width: 42%; }
 .phase-table table.data tr.ran td:first-child { color: var(--accent); }
 .phase-table table.data td { border-bottom-color: color-mix(in srgb, var(--hairline) 70%, transparent); }
-table.data.summary thead th { position: static; }
 
-/* the Notebook tab: the block as it will be pasted, editable, on white like a notebook page */
+/* the Notebook part: the block as it will be pasted, editable, on white like a notebook page */
 .block {
-  background: #ffffff; color: #0b0b0b; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-top: 2px;
+  background: #ffffff; color: #0b0b0b; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; max-width: 1100px;
 }
 .block:focus-visible { outline-offset: 0; }
 /* the block carries no classes or styles of its own; this is how it looks on the page only */
@@ -311,6 +300,6 @@ table.data.summary thead th { position: static; }
 .block table { border-collapse: collapse; margin: 4px 0 8px; font-size: 13px; }
 .block th, .block td { border: 1px solid #c9c8c0; padding: 3px 8px; text-align: left; vertical-align: top; }
 .block th { background: #f1f0ea; font-weight: 600; }
-.block img { max-width: min(100%, 640px); height: auto; }
+.block img { max-width: 100%; height: auto; }
 .block-dirty { margin: 0; color: var(--text-secondary); font-size: 13px; }
 pre.log { margin: 0; font-size: 12px; }

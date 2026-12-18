@@ -1,7 +1,7 @@
 // The Method section: the inlets and their buffers and which phases go into the notebook (panel),
-// and the method as UNICORN's method editor lays it out, as tables (sheet): the phases' summary
-// beside each phase's settings, programmed rows then what ran. A phase picked in either place or
-// on the plot is marked in all three.
+// and the method as UNICORN's method editor lays it out, as tables (the Method part): the phases'
+// summary, then each phase's settings, programmed rows then what ran. A phase picked in either
+// place or on a figure is marked in all of them.
 import { SUMMARY_COLUMNS } from "../method.js";
 import { inletUse, summaryText } from "../summary.js";
 import { changed } from "../store.js";
@@ -10,7 +10,9 @@ import { tablesOf, remember } from "./model.js";
 
 export function mountMethod(store) {
   const inputs = new Map();
-  const pickPhase = (i) => store.set((s) => ({ ...s, pickedPhase: s.pickedPhase === i ? null : i }));
+  const pickPhase = (i) => store.set((s) => (s.pickedPhase === i
+    ? { ...s, pickedPhase: null, pickedFrom: null }
+    : { ...s, pickedPhase: i, pickedFrom: "method" }));
 
   $("copy-method").addEventListener("click", (e) => {
     const s = store.get();
@@ -46,7 +48,7 @@ export function mountMethod(store) {
       });
       return h("li", { className: p.tick ? "" : "off", attrs: { "aria-current": String(s.pickedPhase === i) } },
         box,
-        h("button", { type: "button", className: "pick", title: "Mark on the plot and in the table", on: { click: () => pickPhase(i) } }, p.name),
+        h("button", { type: "button", className: "pick", title: "Mark on the figures and in the tables", on: { click: () => pickPhase(i) } }, p.name),
         h("span", { className: "kind" }, !p.ran ? "not run" : p.kind === p.name ? "" : p.kind));
     });
   }
@@ -73,7 +75,7 @@ export function mountMethod(store) {
         h("h4", {}, p.name, h("span", { className: "kind" }, !p.ran ? `${p.kind || "phase"}, not run` : p.kind === p.name ? "" : p.kind)),
         rows.length
           ? h("table", { className: "data" }, h("tbody", {}, rows.map(([k, v, ran]) => h("tr", { className: ran ? "ran" : "" }, h("td", {}, k), h("td", {}, v)))))
-          : h("p", { className: "sheet-note" }, "No settings recorded."));
+          : h("p", { className: "part-note" }, "No settings recorded."));
     }));
   }
 
@@ -97,10 +99,6 @@ export function mountMethod(store) {
       $("phase-ticks").replaceChildren(...ticks(s, tables));
       summaryTable(s, tables);
       phaseTables(s, tables);
-      if (s.pickedPhase != null && changed(s, before, "pickedPhase")) {
-        $(`phase-${s.pickedPhase}`)?.scrollIntoView({ block: "nearest" });
-        $("summary-table").tBodies[0].rows[s.pickedPhase]?.scrollIntoView({ block: "nearest" });
-      }
     }
   };
 }

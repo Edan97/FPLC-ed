@@ -52,8 +52,8 @@ $("file").addEventListener("change", (e) => {
   e.target.value = "";
 });
 
-// A file dropped anywhere on the middle is opened; the drop zone also opens the file chooser.
-const area = $("plot-area");
+// A file dropped anywhere on the column is opened; the drop zone also opens the file chooser.
+const area = $("main");
 area.addEventListener("dragover", (e) => {
   e.preventDefault();
   area.classList.add("over");

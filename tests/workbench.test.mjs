@@ -1,9 +1,9 @@
-// The workbench's state: sections, the sheet's tabs, the folded panel, and the store they live in.
+// The workbench's state: sections, the folded panel, following the column, and the store.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  SECTIONS, SHEET_TABS, initialWorkbench, available, chooseSection, pickTab, foldPanel, afterLoad,
-  sheetFor, sectionForTab, sectionAfterKey, tabAfterKey, sheetLimits, clampSheet, sheetAfterKey, SHEET_MIN, PLOT_MIN,
+  SECTIONS, initialWorkbench, available, chooseSection, followScroll, foldPanel, afterLoad,
+  sectionAfterKey, partInView, SPY_SLACK,
 } from "../js/workbench.js";
 import { createStore, changed } from "../js/store.js";
 
@@ -12,64 +12,36 @@ const loaded = () => afterLoad(initialWorkbench());
 test("before a run is loaded only Run can be chosen", () => {
   const s = initialWorkbench();
   assert.deepEqual(SECTIONS.filter((x) => available(s, x)), ["run"]);
-  for (const x of SECTIONS.slice(1)) assert.equal(chooseSection(s, x), s);
-  assert.equal(pickTab(s, "method"), s, "a tab opens nothing before a run");
+  for (const x of SECTIONS.slice(1)) {
+    assert.equal(chooseSection(s, x), s);
+    assert.equal(followScroll(s, x), s);
+  }
 });
 
 test("after loading, every section can be chosen and the overview is open", () => {
   const s = loaded();
   assert.deepEqual(SECTIONS.filter((x) => available(s, x)), SECTIONS);
   assert.equal(s.section, "overview");
-  assert.equal(s.sheet, "run");
+  assert.equal("sheet" in s, false, "there is no sheet to bring a table forward in");
   assert.equal(afterLoad(initialWorkbench(), { several: true }).section, "run", "a zip of several runs opens on Run to pick one");
   const later = chooseSection(s, "method");
   assert.equal(afterLoad(later), later, "opening another file keeps the section");
 });
 
-test("choosing a section brings its table forward", () => {
-  let s = loaded();
-  s = chooseSection(s, "method");
-  assert.deepEqual([s.section, s.sheet], ["method", "method"]);
-  s = chooseSection(s, "fractions");
-  assert.deepEqual([s.section, s.sheet], ["fractions", "fractions"]);
-  s = chooseSection(s, "notebook");
-  assert.equal(s.sheet, "notebook");
-  s = chooseSection(s, "run");
-  assert.equal(s.sheet, "run");
+test("choosing in the strip unfolds the panel; following the column does not", () => {
+  const folded = foldPanel(loaded(), true);
+  assert.deepEqual([chooseSection(folded, "method").section, chooseSection(folded, "method").folded], ["method", false]);
+  const followed = followScroll(folded, "fractions");
+  assert.deepEqual([followed.section, followed.folded], ["fractions", true]);
+  assert.equal(followScroll(followed, "fractions"), followed, "the part already chosen changes nothing");
+  assert.equal(followScroll(followed, "nowhere"), followed);
 });
 
-test("the figure sections leave the sheet as it was", () => {
-  let s = chooseSection(loaded(), "fractions");
-  s = chooseSection(s, "elution");
-  assert.deepEqual([s.section, s.sheet], ["elution", "fractions"]);
-  s = chooseSection(s, "overview");
-  assert.equal(s.sheet, "fractions");
-  assert.equal(sheetFor("overview"), null);
-});
-
-test("a tab clicked opens its section", () => {
-  let s = loaded();
-  for (const tab of SHEET_TABS) {
-    s = pickTab(s, tab);
-    assert.deepEqual([s.section, s.sheet], [sectionForTab(tab), tab]);
-  }
-  s = pickTab(chooseSection(s, "overview"), "method");
-  assert.equal(s.section, "method");
-  assert.equal(pickTab(s, "method"), s, "the tab in front again changes nothing");
-});
-
-test("every tab has a section that brings it forward", () => {
-  for (const tab of SHEET_TABS) assert.equal(sheetFor(sectionForTab(tab)), tab);
-});
-
-test("the panel folds only once a run is loaded, and comes back with a section or a tab", () => {
+test("the panel folds only once a run is loaded", () => {
   assert.equal(foldPanel(initialWorkbench(), true).folded, false);
-  let s = foldPanel(loaded(), true);
+  const s = foldPanel(loaded(), true);
   assert.equal(s.folded, true);
   assert.equal(foldPanel(s, true), s);
-  assert.equal(chooseSection(s, "method").folded, false);
-  assert.equal(pickTab(s, "fractions").folded, false);
-  assert.equal(pickTab(s, "run").folded, false, "the tab in front clicked brings the panel back too");
   assert.equal(foldPanel(s, false).folded, false);
 });
 
@@ -81,19 +53,25 @@ test("the arrow keys move along the sections that can be chosen", () => {
   assert.equal(sectionAfterKey(s, "End"), "notebook");
   assert.equal(sectionAfterKey(chooseSection(s, "notebook"), "ArrowDown"), "run");
   assert.equal(sectionAfterKey(s, "x"), null);
-  assert.equal(tabAfterKey("run", "ArrowLeft"), "notebook");
-  assert.equal(tabAfterKey("method", "ArrowRight"), "fractions");
 });
 
-test("the sheet keeps its least height and leaves the plot its own", () => {
-  const lim = sheetLimits(300, 400);
-  assert.deepEqual(lim, { min: SHEET_MIN, max: 300 + 400 - PLOT_MIN });
-  assert.equal(sheetLimits(200, 100).max, SHEET_MIN);
-  assert.equal(clampSheet(10, lim), SHEET_MIN);
-  assert.equal(sheetAfterKey("ArrowUp", 300, lim), 316);
-  assert.equal(sheetAfterKey("Home", 300, lim), SHEET_MIN);
-  assert.equal(sheetAfterKey("End", 300, lim), lim.max);
-  assert.equal(sheetAfterKey("a", 300, lim), null);
+test("the part in view holds the line a third of the way down, with some slack", () => {
+  const parts = [
+    { section: "run", top: 0, bottom: 200 },
+    { section: "overview", top: 208, bottom: 800 },
+    { section: "elution", top: 808, bottom: 1400 },
+    { section: "method", top: 1408, bottom: 3000 },
+  ];
+  const at = (top, current) => partInView(parts, { top, height: 900, scrollHeight: 3000 }, current);
+  assert.equal(at(0, "method"), "run", "at the top, the first part");
+  assert.equal(at(2100, "run"), "method", "at the bottom, the last part");
+  assert.equal(at(100, "run"), "overview", "line at 400 is in the overview");
+  assert.equal(at(600, "overview"), "elution", "line at 900 is in the elution part");
+  // the line at 820 is just past the overview's end: the overview stays while within the slack
+  assert.equal(at(520, "overview"), "overview");
+  assert.equal(at(520 + SPY_SLACK, "overview"), "elution");
+  assert.equal(at(520, "run"), "elution", "from elsewhere, the part under the line");
+  assert.equal(partInView([], { top: 0, height: 9 }, "run"), null);
 });
 
 test("the store tells subscribers the new state and the old, and only on a change", () => {

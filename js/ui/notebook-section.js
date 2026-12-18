@@ -1,6 +1,6 @@
-// The Notebook section: the copy buttons and the handling paragraph (panel), the two figures as
-// they go into the block (middle), and the block itself, editable (sheet). The block's HTML rules
-// are notebook.js's.
+// The Notebook section: the copy buttons and the handling paragraph (panel); in the Notebook part,
+// the two figures as they go into the block, side by side, then the block itself, editable. The
+// block's HTML rules are notebook.js's.
 import { assembleModel, buildBlock, blockText, handlingWords } from "../notebook.js";
 import { changed } from "../store.js";
 import { $, h, flash } from "./dom.js";
@@ -113,11 +113,11 @@ export function mountNotebook(store) {
       flash(btn, true);
       status.textContent = withImages
         ? "Copied the block with both figures. Paste it into the notebook page."
-        : "Copied the block without the figures. Paste it, then copy each figure from Overview and Elution.";
+        : "Copied the block without the figures. Paste it, then copy each figure from its part.";
     } catch (err) {
       console.error(err);
       flash(btn, false);
-      status.textContent = "This browser blocked copying. Select the block in the Notebook tab and copy it by hand.";
+      status.textContent = "This browser blocked copying. Select the block in the Notebook part and copy it by hand.";
     }
   }
   $("copy-block").addEventListener("click", (e) => copyBlock(e.currentTarget, true));

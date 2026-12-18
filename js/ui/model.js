@@ -14,7 +14,6 @@ export const DEFAULT_CURVES = ["UV 1_280", "Cond", "Conc B"];
 export function initialState() {
   return {
     ...initialWorkbench(),
-    sheetHeight: null,
     status: { text: "", error: false },
     found: [], runIndex: 0, fileName: "",
     run: null, curves: [], summary: null, end: 0,
@@ -23,8 +22,7 @@ export function initialState() {
     overview: { curves: [], preset: "whole", range: [0, 1] },
     focus: { curves: [], preset: "auto", range: [0, 1] },
     style: { layout: "overlay", showPhases: true, showFractions: true, title: "", subtitle: true, size: "1600x900" },
-    fractionsView: "elution",
-    pickedPhase: null, pickedFraction: null,
+    pickedPhase: null, pickedFraction: null, pickedFrom: null, // where the pick was made: figure, method or fractions
     runView: "details",
     figures: { key: "", overview: null, focus: null },
     blockDirty: false,
@@ -50,7 +48,7 @@ export function stateForRun(s, run) {
     overview: { curves: shown, preset: "whole", range: [0, end] },
     focus: { curves: shown, preset: auto ? "auto" : "whole", range: focus },
     style: { ...s.style, title: run.info.Name || run.name },
-    pickedPhase: null, pickedFraction: null,
+    pickedPhase: null, pickedFraction: null, pickedFrom: null, // where the pick was made: figure, method or fractions
     figures: { key: "", overview: null, focus: null },
     blockDirty: false,
   };

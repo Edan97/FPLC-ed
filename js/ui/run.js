@@ -1,5 +1,5 @@
-// The Run section: the file and the run in it, and the Run tab of the sheet (the details, the
-// method variables and the run log).
+// The Run section: the file and the run in it (panel), and the Run part of the column (the
+// details, the method variables and the run log).
 import { runRows } from "../notebook.js";
 import { changed } from "../store.js";
 import { $, h, headRow, row, tableText, copyText } from "./dom.js";
@@ -19,7 +19,7 @@ export function mountRun(store, { chooseFile, openRun }) {
   function table(s) {
     const run = s.run;
     if (s.runView === "variables") {
-      if (!run.variables.length) return h("p", { className: "sheet-note" }, "No method variables in this export.");
+      if (!run.variables.length) return h("p", { className: "part-note" }, "No method variables in this export.");
       return h("table", { className: "data" },
         h("thead", {}, headRow(["Variable", "Value"])),
         h("tbody", {}, run.variables.map((v) => row([v.name, `${v.value} ${v.unit}`.trim()]))));
