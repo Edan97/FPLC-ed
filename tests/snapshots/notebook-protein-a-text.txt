@@ -1,23 +1,3 @@
-Construct Name	XP000-001
-VH/VL pairing	VH1/VL1
-Lot Number	LOT-1
-Expression cell line	Expi293F
-Harvest Volume	100mL
-Titre (mg/L) by SPR	162
-mg in supernatant	16.2
-Purification Method	Protein A
-Column used	1 mL HiTrap MabSelect SuRe
-Loading method	Peristaltic pump
-Desalting column	PD-10
-Molecular Weight (Da)	144652.1
-Extinction Coefficient (M-1 cm-1)	229500
-E1%	15.87
-Final Concentration of the sample	2.675
-Volume (mL)	3
-Total Quantity (mg)	8.025
-Storage Buffer	PBS pH 7.4
-Purity by SE-HPLC	>98% main species
-
 1. Purification Run
 
 Result: XP000 example result 001

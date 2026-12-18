@@ -1,5 +1,8 @@
-// The notebook page for one run: the header table, the run, the method, the results and a handling
-// paragraph, as one block of simple HTML (and a plain-text twin) that is copied and pasted once.
+// The notebook page for one run: the run, the method, the results and a handling paragraph, as
+// one block of simple HTML (and a plain-text twin) that is copied and pasted once. Only what
+// FPLC-ed knows from the run goes in, with the little that describes the run itself: the buffer
+// on each inlet, which phases and fractions to include, and the handling paragraph. The header
+// table at the top of a notebook entry (construct, lot, titre and the rest) is not FPLC-ed's.
 //
 // Nothing here touches the network. What the person typed and what was read from a file is only
 // ever put into the page with textContent and setAttribute, never as markup.
@@ -10,97 +13,15 @@ import { SUMMARY_COLUMNS, summaryRows } from "./method.js";
 
 // ------------------------------------------------------------------ the form
 
-/**
- * The header table, in her order and wording. `from` says where a value comes from:
- *   typed       hers to type each time (shown first, visibly empty until filled)
- *   remembered  pre-filled from the last use in this browser
- *   read        filled from the export (editable)
- *   derived     worked out from other fields while they are present (editable; clear it to go back)
- *   optional    usually comes later
- * `unit` is shown in the form beside the box, not in the block.
- */
-export const HEADER_FIELDS = [
-  { key: "construct", label: "Construct Name", from: "typed" },
-  { key: "pairing", label: "VH/VL pairing", from: "typed" },
-  { key: "lot", label: "Lot Number", from: "typed" },
-  { key: "cellLine", label: "Expression cell line", from: "remembered" },
-  { key: "harvestVolume", label: "Harvest Volume", from: "remembered" },
-  { key: "titre", label: "Titre (mg/L) by SPR", from: "typed" },
-  { key: "mgSupernatant", label: "mg in supernatant", from: "derived" },
-  { key: "method", label: "Purification Method", from: "read" },
-  { key: "column", label: "Column used", from: "read" },
-  { key: "loading", label: "Loading method", from: "remembered" },
-  { key: "desaltingColumn", label: "Desalting column", from: "remembered" },
-  { key: "mw", label: "Molecular Weight (Da)", from: "typed" },
-  { key: "ext", label: "Extinction Coefficient (M-1 cm-1)", from: "typed" },
-  { key: "e1", label: "E1%", from: "derived" },
-  { key: "concentration", label: "Final Concentration of the sample", unit: "mg/mL", from: "typed" },
-  { key: "volume", label: "Volume (mL)", from: "typed" },
-  { key: "quantity", label: "Total Quantity (mg)", from: "derived" },
-  { key: "storageBuffer", label: "Storage Buffer", from: "remembered" },
-  { key: "purity", label: "Purity by SE-HPLC", from: "optional" },
-];
-
-export const FIELD_KEYS = HEADER_FIELDS.map((f) => f.key);
-
 /** First number in a string ("100mL" -> 100, "0.2 L" -> 0.2), or NaN. */
 export function numberIn(s) {
   const m = String(s ?? "").replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
   return m ? parseFloat(m[0]) : NaN;
 }
 
-/** A harvest volume in mL: "100mL" -> 100, "0.2 L" -> 200, "100" -> 100 (taken as mL). */
-export function harvestMl(s) {
-  const text = String(s ?? "");
-  const n = numberIn(text);
-  if (/m\s*l/i.test(text)) return n;
-  return /\bl(?:it(?:re|er)s?)?\b/i.test(text) ? n * 1000 : n;
-}
-
 /** Up to four significant figures, no trailing zeros: 16.2, 8.025, 0.0125. */
 export function tidy(n) {
   return Number.isFinite(n) ? String(parseFloat(n.toPrecision(4))) : "";
-}
-
-const PLAIN = /^\s*\d+(?:\.\d+)?\s*(?:mg\/mL|mL|ml|L)?\s*$/;
-
-/** Values worked out from other fields while their inputs are numbers; "" otherwise. */
-export function derivedValues(v) {
-  const titre = numberIn(v.titre);
-  const ml = harvestMl(v.harvestVolume);
-  const mw = numberIn(v.mw);
-  const ext = numberIn(v.ext);
-  const text = (k) => String(v[k] ?? "");
-  // A titre like "<12.5" is a limit: the amount in the supernatant is a limit too, so keep the sign.
-  const sign = /^\s*[<>]/.test(text("titre")) ? text("titre").trim()[0] : "";
-  return {
-    mgSupernatant: titre >= 0 && ml > 0 ? `${sign}${tidy((titre * ml) / 1000)}` : "",
-    e1: mw > 0 && ext > 0 ? ((ext * 10) / mw).toFixed(2) : "",
-    quantity: PLAIN.test(text("concentration")) && PLAIN.test(text("volume"))
-      ? tidy(numberIn(text("concentration")) * numberIn(text("volume"))) : "",
-  };
-}
-
-/**
- * What the form shows and the block prints: typed values, with derived fields filled in unless the
- * person has typed one themselves (form.manual holds those).
- */
-export function effectiveValues(form) {
-  const base = { ...form.values };
-  const auto = derivedValues(base);
-  for (const f of HEADER_FIELDS) {
-    if (f.from === "derived") base[f.key] = form.manual?.[f.key] ? form.values[f.key] : auto[f.key];
-  }
-  return base;
-}
-
-/**
- * "XP030-007" from a result name that carries a full construct code (two or more capital letters, three digits,
- * a separator of - _ or space, three digits), else "". A project code alone is not a construct. Never applied silently.
- */
-export function suggestConstruct(resultName) {
-  const m = String(resultName ?? "").match(/\b[A-Z]{2,}\d{3}[-_ ]\d{3}\b/);
-  return m ? m[0].replace(/[_ ]/, "-") : "";
 }
 
 /** The column as she writes it: "HiTrap MabSelect SuRe, 1 ml (0.962 ml)" -> "1 mL HiTrap MabSelect SuRe". */
@@ -119,51 +40,37 @@ export function runKind(result) {
   return "";
 }
 
-const METHOD_NAMES = { "protein A": "Protein A", desalting: "Desalting", "size exclusion": "Size exclusion" };
-
-/** Values read from the export: the purification method and the column (or the desalting column). */
-export function readFromRun(result) {
-  const kind = runKind(result);
-  const column = columnLabel(result.info?.ColumnInformation);
-  if (kind === "desalting") return { desaltingColumn: column };
-  return { ...(METHOD_NAMES[kind] ? { method: METHOD_NAMES[kind] } : {}), ...(column ? { column } : {}) };
-}
+/** The words the handling paragraph can take from the form, beside those it takes from the run. */
+export const HANDLING_WORDS = [
+  { key: "storageBuffer", placeholder: "storage_buffer", label: "Storage buffer" },
+  { key: "desaltingColumn", placeholder: "desalting_column", label: "Desalting column" },
+];
 
 /**
- * A new form for a run: empty typed fields, remembered values pre-filled, values read from the
- * export. Returns { values, manual, buffers, handling }.
+ * A new form for a run: the buffer named for each inlet, the handling paragraph's wording and its
+ * optional words, all remembered from the last use; a desalting run names its own column.
+ * Returns { values: { storageBuffer, desaltingColumn }, buffers, handling }.
  */
 export function newForm(result, remembered = {}) {
-  const values = Object.fromEntries(FIELD_KEYS.map((k) => [k, ""]));
-  for (const k of ["cellLine", "harvestVolume", "loading", "desaltingColumn", "storageBuffer"]) values[k] = remembered[k] ?? "";
-  Object.assign(values, readFromRun(result));
+  const values = { storageBuffer: remembered.storageBuffer ?? "", desaltingColumn: remembered.desaltingColumn ?? "" };
+  if (runKind(result) === "desalting") values.desaltingColumn = columnLabel(result.info?.ColumnInformation) || values.desaltingColumn;
   return {
     values,
-    manual: {},
     buffers: { ...(remembered.buffers ?? {}) },
     handling: remembered.handling ?? DEFAULT_HANDLING,
   };
 }
 
-/**
- * Fill header fields from one object, for the database to call when a batch is chosen. Any of
- *   { construct, pairing, lot, cellLine, titre, mw, ext }
- * (all strings or numbers). Fields not named are left alone, and derived fields (mg in supernatant,
- * E1%) follow on their own. No network access: the caller supplies the object. The page exposes
- * this as window.fplcNotebook.fillForm.
- */
-export function fillFromRecord(form, record) {
-  const map = { construct: "construct", pairing: "pairing", lot: "lot", cellLine: "cellLine", titre: "titre", mw: "mw", ext: "ext" };
-  for (const [from, key] of Object.entries(map)) {
-    if (record?.[from] != null && record[from] !== "") form.values[key] = String(record[from]);
-  }
-  return form;
+/** The optional words the paragraph's wording uses, so the form asks for those only. */
+export function handlingWords(template) {
+  return HANDLING_WORDS.filter((w) => String(template).includes(`{${w.placeholder}}`));
 }
+
 
 // ------------------------------------------------------------------ remembered between runs
 
 export const STORAGE_KEY = "fplc-ed.notebook.v1";
-const REMEMBERED_KEYS = ["cellLine", "harvestVolume", "loading", "desaltingColumn", "storageBuffer"];
+const REMEMBERED_KEYS = ["desaltingColumn", "storageBuffer"];
 
 /** What was kept from the last use; {} when nothing was, or storage is unavailable. */
 export function loadRemembered(storage) {
@@ -176,7 +83,7 @@ export function loadRemembered(storage) {
 }
 
 /**
- * Keep the fields that carry over from run to run: the remembered header fields, the buffer named
+ * Keep what carries over from run to run: the paragraph's optional words, the buffer named
  * for each inlet (merged with earlier ones, so a run that does not use A3 does not forget it) and
  * the handling paragraph's wording. Returns false when the browser refuses.
  */
@@ -264,10 +171,9 @@ export function methodName(result) {
  *   figures           { overview, focus } PNG data URLs
  */
 export function assembleModel({ result, summary, tables, form, fractions, figures }) {
-  const values = effectiveValues(form);
+  const values = form.values;
   const kept = fractions.filter((f) => f.kept).map((f) => ({ ...f, intake: mixText(f.mix, form.buffers) }));
   return {
-    header: HEADER_FIELDS.map((f) => [f.label, values[f.key] ?? ""]),
     run: runRows(result),
     inlets: {
       head: ["Inlet", "Buffer", "Used"],
@@ -278,7 +184,7 @@ export function assembleModel({ result, summary, tables, form, fractions, figure
       .filter((p) => p.rows.length),
     kept: keptTable(kept),
     figures: { overview: figures.overview ?? null, focus: figures.focus ?? null },
-    handlingTitle: values.desaltingColumn ? "4. Desalting" : "4. Handling after purification",
+    handlingTitle: values.desaltingColumn && form.handling.includes("{desalting_column}") ? "4. Desalting" : "4. Handling after purification",
     handling: fillHandling(form.handling, kept, values),
   };
 }
@@ -287,7 +193,7 @@ const PNG_URL = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 
 /**
  * The block is built from one model object:
- *   { header:[[label,value]], run:[[label,value]], inlets:{head,rows}, summary:{head,rows},
+ *   { run:[[label,value]], inlets:{head,rows}, summary:{head,rows},
  *     phases:[{title, rows}], kept:{head,rows}, figures:{overview, focus, omitted}, handlingTitle, handling }
  * Figures are PNG data URLs or null; `omitted` leaves a line saying where to paste them.
  */
@@ -298,7 +204,7 @@ function el(doc, tag, text) {
   return e;
 }
 
-function table(doc, head, rows, { labelColumn = false } = {}) {
+function table(doc, head, rows) {
   const t = el(doc, "table");
   t.setAttribute("border", "1");
   if (head) {
@@ -308,7 +214,7 @@ function table(doc, head, rows, { labelColumn = false } = {}) {
   }
   for (const r of rows) {
     const tr = el(doc, "tr");
-    r.forEach((c, i) => tr.append(el(doc, labelColumn && i === 0 ? "th" : "td", c)));
+    for (const c of r) tr.append(el(doc, "td", c));
     t.append(tr);
   }
   return t;
@@ -333,7 +239,6 @@ function figure(doc, url, alt, omitted) {
 /** The block as a <div> of simple elements: table, tr, td, th, h2, h3, p, img. */
 export function buildBlock(doc, m) {
   const root = el(doc, "div");
-  root.append(table(doc, null, m.header, { labelColumn: true }));
   root.append(el(doc, "h2", "1. Purification Run"));
   for (const [k, v] of m.run) root.append(el(doc, "p", `${k}: ${v}`));
   root.append(el(doc, "h2", "2. Purification Method"));
