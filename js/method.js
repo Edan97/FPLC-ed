@@ -226,7 +226,8 @@ const num = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 /**
  * Method tables for the page and the block. summary is phaseSummary(result); buffers maps an
  * inlet to the name typed for it. Returns
- *   { baseUnit, programmed: bool, phases: [{ name, kind, ran, tick, programmed, ranRows, summary }] }
+ *   { baseUnit, programmed: bool, phases: [{ name, kind, ran, start, end, tick, programmed, ranRows, summary }] }
+ * start and end are the volumes where the phase ran (null when it did not).
  * phases in method order (run-log order when the export has no method definition). Programmed
  * and run phases are matched in order by name; a programmed phase with no match did not run.
  */
@@ -319,6 +320,9 @@ export function methodTables(result, summary, buffers = {}) {
     return {
       name, kind,
       ran: !!ran,
+      // where it ran on the volume axis, for marking it on the chromatogram
+      start: ran ? ran.start : null,
+      end: ran ? ran.end : null,
       tick: !!ran && defaultTick(name, kind),
       programmed,
       ranRows,

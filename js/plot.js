@@ -161,7 +161,8 @@ function vline(ctx, x, y0, y1) {
 /**
  * Draw a chromatogram.
  * opts: curves (ordered), layout ('overlay'|'stacked'), xmin, xmax, showPhases,
- *       showFractions, title, subtitle, width, height
+ *       showFractions, title, subtitle, width, height, and bands: [{from, to, fill, edge}]
+ *       shaded under the curves (for the page; the figures for the notebook have none)
  * Returns geometry for hover readouts.
  */
 export function drawChromatogram(canvas, result, opts) {
@@ -444,6 +445,30 @@ export function drawChromatogram(canvas, result, opts) {
         rowEnd[row] = x + w;
       });
     };
+  }
+
+  // ---------------------------------------------------------------- bands (on screen only)
+  // Shaded volume ranges under the curves: a phase picked, fractions and the ones kept.
+  if (opts.bands?.length) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, plotTop, right - left, plotBottom - plotTop);
+    ctx.clip();
+    for (const b of opts.bands) {
+      if (!(b.to > xmin && b.from < xmax)) continue;
+      const x0 = sx(Math.max(b.from, xmin));
+      const x1 = sx(Math.min(b.to, xmax));
+      if (b.fill) {
+        ctx.fillStyle = b.fill;
+        ctx.fillRect(x0, plotTop, Math.max(1, x1 - x0), plotBottom - plotTop);
+      }
+      if (b.edge) {
+        ctx.strokeStyle = b.edge;
+        ctx.lineWidth = b.edgeWidth ?? 2;
+        ctx.strokeRect(x0, plotTop + 1, Math.max(1, x1 - x0), plotBottom - plotTop - 2);
+      }
+    }
+    ctx.restore();
   }
 
   // ---------------------------------------------------------------- curves
