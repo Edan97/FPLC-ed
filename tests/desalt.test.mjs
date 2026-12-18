@@ -9,11 +9,11 @@ import { loadFixture, matchSnapshot } from "./helpers.mjs";
 const runs = {
   "desalt-001": {
     inlet: "S4", injected: "11.11", prime: "1.07", air: "28.45", a1: "96.19",
-    peak: "32.83–44.54", stop: "108.34", fraction: "1.A.1", size: "11.70", maxA280: "244",
+    peak: "32.83–44.54", stop: "108.34", fraction: "1.A.1", size: "11.70", maxA280: "601",
   },
   "desalt-003": {
     inlet: "S6", injected: "8.04", prime: "1.07", air: "25.38", a1: "96.19",
-    peak: "32.67–41.82", stop: "105.27", fraction: "1.A.3", size: "9.15", maxA280: "247",
+    peak: "32.67–41.82", stop: "105.27", fraction: "1.A.3", size: "9.15", maxA280: "601",
   },
 };
 

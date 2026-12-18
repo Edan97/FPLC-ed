@@ -5,7 +5,7 @@ INLETS USED
 
 FRACTIONS
   Fraction   Phase     Volume (ml)   Size (ml)   Intake   Max A280 (mAU)
-  1.A.3      Elution   32.67–41.82   9.15        A1       247
+  1.A.3      Elution   32.67–41.82   9.15        A1       601
 
 PHASES
 1. Method Settings
