@@ -1,0 +1,113 @@
+// The Fractions section: the baseline and path length for the areas and the molecule for the mass
+// estimate (panel), and the fraction table with its kept ticks (sheet). A fraction clicked on the
+// plot is kept or let go and picked in the table; a row clicked is picked on the plot.
+import { BASELINES, MAX_DEFAULT_KEPT, isElutionFraction, pathLength, whole, fixed } from "../areas.js";
+import { mixText } from "../summary.js";
+import { changed } from "../store.js";
+import { $, h, headRow, tableText, copyText } from "./dom.js";
+import { fractionsOf } from "./model.js";
+
+export function mountFractions(store) {
+  $("baseline").replaceChildren(...Object.entries(BASELINES).map(([v, label]) => new Option(label, v)));
+  $("baseline").addEventListener("change", (e) => store.set({ baseline: e.target.value }));
+  $("path-cm").addEventListener("input", (e) => {
+    const v = parseFloat(e.target.value);
+    if (v > 0) store.set({ pathCm: v });
+  });
+  const setMolecule = (key) => (e) => store.set((s) => ({ ...s, molecule: { ...s.molecule, [key]: e.target.value } }));
+  $("fr-mw").addEventListener("input", setMolecule("mw"));
+  $("fr-ext").addEventListener("input", setMolecule("ext"));
+  $("keep-elution").addEventListener("click", () => {
+    const fr = fractionsOf(store.get());
+    store.set({ kept: Object.fromEntries(fr.map((f, i) => [i, isElutionFraction(f)])) });
+  });
+  $("keep-none").addEventListener("click", () => {
+    const fr = fractionsOf(store.get());
+    store.set({ kept: Object.fromEntries(fr.map((f, i) => [i, false])) });
+  });
+  $("copy-fractions").addEventListener("click", (e) => copyText(e.currentTarget, tableText($("fraction-table"))));
+
+  function columns(s, fractions) {
+    const wl = [...new Set(fractions.flatMap((f) => f.waves.map((w) => w.nm)))];
+    const haveMass = fractions.some((f) => f.mg !== null);
+    return [
+      { label: "Fraction", value: (f) => f.name },
+      { label: "Phase", value: (f) => f.phase },
+      { label: "Volume (ml)", value: (f) => `${f.start.toFixed(2)}–${f.end.toFixed(2)}`, num: true },
+      { label: "Size (ml)", value: (f) => f.volume.toFixed(2), num: true },
+      { label: "Intake", value: (f) => mixText(f.mix, s.form.buffers) },
+      { label: "Max A280 (mAU)", value: (f) => (f.maxA280 === null ? "" : whole(f.maxA280)), num: true },
+      ...wl.map((nm) => ({
+        label: `A${nm} area (mAU·ml)`, num: true,
+        value: (f) => { const w = f.waves.find((x) => x.nm === nm); return w ? whole(w.area) : ""; },
+      })),
+      { label: "A280 baseline (mAU)", value: (f) => f.waves.find((w) => w.nm === 280)?.baseline.toFixed(1) ?? "", num: true },
+      ...(haveMass ? [{ label: "mg, estimate", value: (f) => (f.mg === null ? "" : fixed(f.mg, 3)), num: true }] : []),
+      { label: "", value: (f) => (f.saturated ? "Saturated: area and estimate are low" : ""), flag: true },
+    ];
+  }
+
+  function fillTable(s, fractions) {
+    const table = $("fraction-table");
+    if (!fractions.length) {
+      table.tHead.replaceChildren();
+      table.tBodies[0].replaceChildren();
+      return;
+    }
+    const cols = columns(s, fractions);
+    table.tHead.replaceChildren(headRow(["Kept", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 1 : -1))));
+    table.tBodies[0].replaceChildren(...fractions.map((f, i) => {
+      const box = h("input", {
+        type: "checkbox", checked: f.kept,
+        attrs: { "aria-label": `Keep fraction ${f.name}` },
+        on: {
+          click: (e) => e.stopPropagation(),
+          change: (e) => store.set((x) => ({ ...x, kept: { ...x.kept, [i]: e.target.checked }, pickedFraction: i })),
+        },
+      });
+      return h("tr", {
+        className: f.saturated ? "sat" : "",
+        dataset: { pick: String(i) },
+        attrs: { "aria-selected": String(s.pickedFraction === i) },
+        on: { click: () => store.set((x) => ({ ...x, pickedFraction: x.pickedFraction === i ? null : i })) },
+      }, h("td", {}, box), cols.map((c) => h("td", { className: c.num ? "num" : c.flag ? "flag" : "" }, c.value(f))));
+    }));
+  }
+
+  function notes(s, fractions) {
+    if (!fractions.length) return "No fractions were collected in this run.";
+    const parts = ["Areas are trapezoid sums over each fraction minus the baseline."];
+    if (!fractions.some((f) => f.mg !== null)) parts.push("Type MW and ε280 in the panel for a mass estimate.");
+    else parts.push("The mg estimate is on screen only, not in the block.");
+    if (fractions.some((f) => f.saturated)) parts.push("Saturated fractions read low.");
+    return parts.join(" ");
+  }
+
+  let lastFractions = null;
+  return function renderFractions(s, before) {
+    if (!s.run) return;
+    const fractions = fractionsOf(s);
+    if (changed(s, before, "run")) {
+      $("baseline").value = s.baseline;
+    }
+    if (changed(s, before, "run", "pathCm")) {
+      const p = pathLength(s.run);
+      if (document.activeElement !== $("path-cm")) $("path-cm").value = String(s.pathCm);
+      const was = Math.abs(s.pathCm - p.cm) < 1e-9 ? "" : ` Changed from ${p.cm} cm.`;
+      $("path-note").textContent = (p.from === "export" ? "Read from the export." : "Not in this export: 0.2 cm is the ÄKTA pure UV cell.")
+        + was + " The A280 trace is taken as measured in this cell.";
+    }
+    if (fractions !== lastFractions || changed(s, before, "pickedFraction", "form")) {
+      fillTable(s, fractions);
+      $("fraction-note").textContent = notes(s, fractions);
+      const kept = fractions.filter((f) => f.kept).length;
+      $("kept-note").textContent = fractions.keptByDefault
+        ? `${kept} of ${fractions.length} kept. The elution fractions start kept.`
+        : `${kept} of ${fractions.length} kept. With more than ${MAX_DEFAULT_KEPT} elution fractions none starts kept.`;
+      if (s.pickedFraction != null && changed(s, before, "pickedFraction")) {
+        $("fraction-table").tBodies[0].rows[s.pickedFraction]?.scrollIntoView({ block: "nearest" });
+      }
+    }
+    lastFractions = fractions;
+  };
+}

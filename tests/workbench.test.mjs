@@ -16,10 +16,10 @@ test("before a run is loaded only Run can be chosen", () => {
   assert.equal(pickTab(s, "method"), s, "a tab opens nothing before a run");
 });
 
-test("after loading, every section can be chosen and the chromatogram is open", () => {
+test("after loading, every section can be chosen and the overview is open", () => {
   const s = loaded();
   assert.deepEqual(SECTIONS.filter((x) => available(s, x)), SECTIONS);
-  assert.equal(s.section, "chromatogram");
+  assert.equal(s.section, "overview");
   assert.equal(s.sheet, "run");
   assert.equal(afterLoad(initialWorkbench(), { several: true }).section, "run", "a zip of several runs opens on Run to pick one");
   const later = chooseSection(s, "method");
@@ -42,9 +42,9 @@ test("the figure sections leave the sheet as it was", () => {
   let s = chooseSection(loaded(), "fractions");
   s = chooseSection(s, "elution");
   assert.deepEqual([s.section, s.sheet], ["elution", "fractions"]);
-  s = chooseSection(s, "chromatogram");
+  s = chooseSection(s, "overview");
   assert.equal(s.sheet, "fractions");
-  assert.equal(sheetFor("chromatogram"), null);
+  assert.equal(sheetFor("overview"), null);
 });
 
 test("a tab clicked opens its section", () => {
@@ -53,7 +53,7 @@ test("a tab clicked opens its section", () => {
     s = pickTab(s, tab);
     assert.deepEqual([s.section, s.sheet], [sectionForTab(tab), tab]);
   }
-  s = pickTab(chooseSection(s, "chromatogram"), "method");
+  s = pickTab(chooseSection(s, "overview"), "method");
   assert.equal(s.section, "method");
   assert.equal(pickTab(s, "method"), s, "the tab in front again changes nothing");
 });

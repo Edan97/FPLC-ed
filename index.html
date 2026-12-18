@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,255 +9,248 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+<div class="frame" id="frame" data-panel="open">
   <header class="top">
-    <div>
-      <h1>FPLC-ed</h1>
-      <p class="lede">A UNICORN result export (<code>.zip</code>) to the notebook page: figures, method, fractions and the block to paste.</p>
+    <h1>FPLC-ed</h1>
+    <span class="tagline" id="tagline">UNICORN result to notebook page</span>
+    <span class="file-chip" id="file-chip" hidden><b id="file-name"></b><span id="file-meta"></span></span>
+    <button type="button" class="btn quiet" id="open-another" hidden>Open another</button>
+    <span class="spacer"></span>
+    <div class="menu">
+      <button type="button" class="btn quiet" id="howto-button" aria-expanded="false" aria-controls="howto">How to export</button>
+      <div class="popover howto" id="howto" hidden>
+        <ol>
+          <li>In UNICORN Evaluation, open the result.</li>
+          <li><em>File › Export › Result</em>.</li>
+          <li>Save the <code>.zip</code> and drop it here.</li>
+        </ol>
+        <p class="hint">A zip of several result zips also works; you pick the run. Files stay in this browser.</p>
+      </div>
     </div>
-    <div class="top-actions">
-      <details class="howto">
-        <summary>How to export data from UNICORN</summary>
-        <div class="howto-panel">
-          <ol>
-            <li>Open the chromatogram in UNICORN.</li>
-            <li>Go to <em>File › Export</em>.</li>
-            <li>Save the <code>.zip</code>, then drop it below.</li>
-          </ol>
-        </div>
-      </details>
+    <div class="menu" id="download-menu" hidden>
+      <button type="button" class="btn quiet" id="download-button" aria-haspopup="menu" aria-expanded="false" aria-controls="downloads">Download ▾</button>
+      <div class="popover menu-list" id="downloads" role="menu" hidden></div>
     </div>
   </header>
+  <p class="narrow-notice">FPLC-ed needs a window at least 672 px wide.</p>
 
-  <main>
-    <section id="drop" class="drop" tabindex="0">
-      <input id="file" type="file" accept=".zip,application/zip" hidden>
-      <p class="drop-title">Drop a UNICORN result <code>.zip</code> here</p>
-      <p class="drop-sub">or <button type="button" id="browse" class="link">choose a file</button>.
-        A zip that contains result zips also works.</p>
-      <p id="status" class="status" role="status"></p>
-    </section>
-    <div class="under-drop">
-      <button type="button" id="reset" class="btn">Clear and refresh</button>
-    </div>
+  <div class="bench">
+    <nav class="strip" aria-label="Sections">
+      <div role="tablist" aria-orientation="vertical" aria-label="Sections" id="strip"></div>
+    </nav>
 
-    <section id="pick" class="card" hidden>
-      <label for="run-select">This zip contains several runs. Choose one:</label>
-      <select id="run-select"></select>
-    </section>
-
-    <div id="workspace" class="workspace" hidden>
-
-      <!-- 1. the whole run -->
-      <section class="figure-row" aria-labelledby="h-overview">
-        <div class="card figure">
-          <div class="card-head">
-            <h2 id="h-overview">Whole run</h2>
-            <button type="button" class="copy" id="copy-chart">Copy image</button>
-          </div>
-          <div class="canvas-wrap" id="canvas-wrap">
-            <canvas id="chart"></canvas>
-            <div id="crosshair" class="crosshair" hidden></div>
-            <div id="tooltip" class="tooltip" hidden></div>
-          </div>
+    <aside class="panel" aria-labelledby="panel-title">
+      <div id="panel" role="tabpanel" aria-labelledby="panel-title">
+        <div class="panel-head">
+          <h2 id="panel-title" tabindex="-1">Run</h2>
+          <button type="button" class="icon-button" id="fold" aria-label="Hide panel" title="Hide panel (or click the section again)" hidden>«</button>
         </div>
-        <aside class="options">
-          <fieldset>
-            <legend>Curves</legend>
-            <p class="hint">Plotted in both figures.
-              <button type="button" class="link" id="curves-default">Default</button> ·
-              <button type="button" class="link" id="curves-none">None</button></p>
-            <div id="curve-list" class="curve-list"></div>
-          </fieldset>
-          <fieldset>
-            <legend>Figures</legend>
-            <label class="row">Layout
-              <select id="layout">
-                <option value="overlay" selected>Overlay</option>
-                <option value="stacked">Stacked</option>
-              </select>
-            </label>
-            <label class="check"><input type="checkbox" id="show-phases" checked> Mark method phases</label>
-            <label class="check"><input type="checkbox" id="show-fractions" checked> Mark fractions</label>
-            <label class="row">Title <input id="title" type="text"></label>
-            <label class="check"><input type="checkbox" id="show-subtitle" checked> Column, system and date under title</label>
-            <label class="row">Size
-              <select id="size">
-                <option value="1600x900">16:9 (slides)</option>
-                <option value="1600x800">2:1 (wide)</option>
-                <option value="1600x1200">4:3</option>
-                <option value="1200x1200">Square</option>
-              </select>
-            </label>
-          </fieldset>
-        </aside>
-      </section>
+        <div class="panel-body" id="panel-body">
 
-      <!-- 2. the elution -->
-      <section class="figure-row" aria-labelledby="h-focus">
-        <div class="card figure">
-          <div class="card-head">
-            <h2 id="h-focus">Elution</h2>
-            <button type="button" class="copy" id="copy-chart2">Copy image</button>
-          </div>
-          <div class="canvas-wrap" id="canvas-wrap2">
-            <canvas id="chart2"></canvas>
-            <div id="crosshair2" class="crosshair" hidden></div>
-            <div id="tooltip2" class="tooltip" hidden></div>
-          </div>
-        </div>
-        <aside class="options">
-          <fieldset>
-            <legend>Range</legend>
-            <label class="row">Show
-              <select id="range-preset"></select>
-            </label>
-            <div class="row pair">
-              <label>From <input id="xmin" type="number" step="any" inputmode="decimal"> ml</label>
-              <label>to <input id="xmax" type="number" step="any" inputmode="decimal"> ml</label>
+          <section data-section="run">
+            <p id="status" class="status" role="status"></p>
+            <div id="run-empty">
+              <p class="lede">Load a UNICORN result export (<code>.zip</code>) to start.</p>
+              <button type="button" class="btn primary" id="choose">Choose a file</button>
+              <h3 style="margin-top:20px">From UNICORN</h3>
+              <ol class="lede" style="padding-left:20px">
+                <li>In Evaluation, open the result.</li>
+                <li><em>File › Export › Result</em>.</li>
+                <li>Save the <code>.zip</code>.</li>
+              </ol>
+              <p class="hint">Files are read in this browser and never uploaded. Tested on UNICORN 7.12 exports from an ÄKTA pure.</p>
             </div>
-            <p class="hint" id="range-note"></p>
-          </fieldset>
-        </aside>
-      </section>
-
-      <!-- 3. the method -->
-      <section class="card" aria-labelledby="h-method">
-        <div class="card-head">
-          <h2 id="h-method">Method</h2>
-        </div>
-        <p class="hint" id="method-note"></p>
-        <h3>Inlets and buffers</h3>
-        <p class="hint">Remembered from the last time you named a buffer for an inlet.</p>
-        <table id="inlet-table" class="data narrow">
-          <thead><tr><th>Inlet</th><th>Buffer</th><th>Used</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <h3>Summary of the phases</h3>
-        <div class="scroll-x"><table id="summary-table" class="data"><thead></thead><tbody></tbody></table></div>
-        <h3>Phases</h3>
-        <p class="hint">Tick the phases that go into the notebook block. Rows starting <em>Ran:</em> are what the run did; the rest is what the method asked for.</p>
-        <div id="phase-tables" class="phase-tables"></div>
-      </section>
-
-      <!-- 4. the fractions -->
-      <section class="card" aria-labelledby="h-fractions">
-        <div class="card-head">
-          <h2 id="h-fractions">Fractions</h2>
-        </div>
-        <div class="controls-inline">
-          <label>Baseline for the areas
-            <select id="baseline"></select>
-          </label>
-          <label>UV path length
-            <input id="path-cm" type="number" min="0" step="any" inputmode="decimal"> cm
-          </label>
-          <span class="hint" id="path-note"></span>
-        </div>
-        <p class="hint" id="fraction-note"></p>
-        <div class="scroll-x">
-          <table id="fraction-table" class="data fractions"><thead></thead><tbody></tbody></table>
-        </div>
-      </section>
-
-      <!-- 5. the notebook block -->
-      <section class="card" aria-labelledby="h-notebook">
-        <div class="card-head">
-          <h2 id="h-notebook">Notebook block</h2>
-        </div>
-        <div class="notebook">
-          <form id="notebook-form" class="nb-form" autocomplete="off" onsubmit="return false">
-            <h3>Yours to type</h3>
-            <div id="form-typed" class="nb-fields"></div>
-            <p id="construct-suggestion" class="suggestion" hidden></p>
-            <h3>Filled in for you</h3>
-            <p class="hint">Remembered from the last use, read from the export, or derived. Change any of them. Clear a derived box to let it work itself out again.</p>
-            <div id="form-auto" class="nb-fields"></div>
-            <h3>After the column</h3>
-            <label class="stack">Handling paragraph
-              <textarea id="handling" rows="5"></textarea>
-            </label>
-            <p class="hint">Filled in from the kept fractions and the form: <code>{fractions}</code>
-              <code>{elution_volume}</code> <code>{storage_buffer}</code> <code>{desalting_column}</code>.
-              Your wording is remembered.</p>
-          </form>
-          <div class="nb-block">
-            <div class="nb-actions">
-              <button type="button" id="copy-block" class="primary">Copy for notebook</button>
-              <button type="button" id="copy-block-text" class="btn">Copy text and tables</button>
-              <span id="copy-status" class="copy-status" role="status"></span>
+            <div id="run-loaded" hidden>
+              <div class="group" id="pick" hidden>
+                <h3>Runs in this file</h3>
+                <select id="run-select" aria-label="Run" style="width:100%"></select>
+              </div>
+              <div class="group">
+                <h3>File</h3>
+                <div class="buttons">
+                  <button type="button" class="btn" id="open-another-2">Open another export</button>
+                  <button type="button" class="btn quiet" id="reset">Clear the page</button>
+                </div>
+                <p class="hint">Or drop another export on the chromatogram.</p>
+              </div>
             </div>
-            <p class="hint">Copy for notebook puts the tables and both figures on the clipboard in one go. If the notebook
-              keeps the tables but not the images, use Copy text and tables, then paste each figure with the
-              Copy image button above it. Edit anything in the block below before copying; changing the form or a tick
-              afterwards rebuilds the block.</p>
-            <p id="block-dirty" class="block-dirty" hidden>The block has been edited by hand, so the form is no longer applied to it.
+            <p class="hint" style="margin-top:16px"><a href="https://github.com/Edan97/FPLC-ed" style="color:inherit">Source on GitHub</a></p>
+          </section>
+
+          <section data-section="overview" hidden>
+            <div class="group">
+              <h3>Range</h3>
+              <select id="overview-preset" aria-label="Range of the overview figure" style="width:100%"></select>
+              <div class="pair"><label>From <input id="overview-from" type="number" step="any" inputmode="decimal"></label>
+                <label>to <input id="overview-to" type="number" step="any" inputmode="decimal"></label> ml</div>
+            </div>
+                        <div class="group">
+              <h3>Curves <span class="head-links"><button type="button" class="link" data-curves="default" data-fig="overview">Default</button> · <button type="button" class="link" data-curves="none" data-fig="overview">None</button></span></h3>
+              <div class="curve-list" data-curve-list="overview"></div>
+            </div>
+<div class="group">
+              <h3>Both figures</h3>
+              <div class="row"><span>Layout</span>
+                <span class="seg" id="layout" role="group" aria-label="Layout">
+                  <button type="button" class="btn" data-layout="overlay">Overlay</button><button type="button" class="btn" data-layout="stacked">Stacked</button>
+                </span>
+              </div>
+              <label class="check"><input type="checkbox" id="show-phases"> Phase marks</label>
+              <label class="check"><input type="checkbox" id="show-fractions"> Fraction marks</label>
+              <label class="row"><span>Title</span><input id="title" type="text"></label>
+              <label class="check"><input type="checkbox" id="show-subtitle"> Column, system and date under the title</label>
+              <label class="row"><span>Copied at</span>
+                <select id="size">
+                  <option value="1600x900">16:9, 1600 × 900</option>
+                  <option value="1600x800">2:1, 1600 × 800</option>
+                  <option value="1600x1200">4:3, 1600 × 1200</option>
+                  <option value="1200x1200">Square, 1200 × 1200</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section data-section="elution" hidden>
+            <div class="group">
+              <h3>Range</h3>
+              <select id="focus-preset" aria-label="Range of the elution figure" style="width:100%"></select>
+              <div class="pair"><label>From <input id="focus-from" type="number" step="any" inputmode="decimal"></label>
+                <label>to <input id="focus-to" type="number" step="any" inputmode="decimal"></label> ml</div>
+              <p class="hint" id="focus-note"></p>
+            </div>
+            <div class="group">
+              <h3>Curves <span class="head-links"><button type="button" class="link" data-curves="same" data-fig="focus">As overview</button> · <button type="button" class="link" data-curves="none" data-fig="focus">None</button></span></h3>
+              <div class="curve-list" data-curve-list="focus"></div>
+            </div>
+          </section>
+
+          <section data-section="method" hidden>
+            <p class="hint" id="method-note" style="margin:0 0 12px"></p>
+            <div class="group">
+              <h3>Inlets and buffers</h3>
+              <div id="inlets"></div>
+              <p class="hint">Remembered in this browser for each inlet.</p>
+            </div>
+            <div class="group">
+              <h3>Phases in the notebook</h3>
+              <ul class="phase-ticks" id="phase-ticks"></ul>
+            </div>
+          </section>
+
+          <section data-section="fractions" hidden>
+            <div class="group">
+              <h3>Areas</h3>
+              <label class="field"><span class="lab">Baseline</span><select id="baseline" style="width:100%"></select></label>
+              <label class="row"><span>UV path</span><span><input id="path-cm" type="number" min="0" step="any" inputmode="decimal" style="width:5rem"> <span class="unit">cm</span></span></label>
+              <p class="hint" id="path-note"></p>
+            </div>
+            <div class="group">
+              <h3>Mass estimate, on screen only</h3>
+              <label class="row"><span>MW</span><span><input id="fr-mw" type="text" inputmode="decimal" style="width:7rem"> <span class="unit">Da</span></span></label>
+              <label class="row"><span>ε280</span><span><input id="fr-ext" type="text" inputmode="decimal" style="width:7rem"> <span class="unit">M⁻¹ cm⁻¹</span></span></label>
+              <p class="hint">Optional. Not kept after the page is closed.</p>
+            </div>
+            <div class="group">
+              <h3>Kept</h3>
+              <div class="buttons">
+                <button type="button" class="btn" id="keep-elution">Elution fractions</button>
+                <button type="button" class="btn" id="keep-none">None</button>
+              </div>
+              <p class="hint" id="kept-note"></p>
+            </div>
+          </section>
+
+          <section data-section="notebook" hidden>
+            <div class="group copy-actions">
+              <button type="button" class="btn primary" id="copy-block">Copy for notebook</button>
+              <p class="hint">Tables and both figures, in one go.</p>
+              <button type="button" class="btn" id="copy-block-text">Copy text and tables</button>
+              <p class="hint">Without the figures, for a notebook that drops pasted images. Then copy each figure from Overview and Elution.</p>
+              <p class="copy-status" id="copy-status" role="status"></p>
+            </div>
+            <div class="group">
+              <h3>Handling after the column</h3>
+              <textarea id="handling" rows="7" aria-label="Handling paragraph"></textarea>
+              <p class="hint">Filled in from the kept fractions: <code>{fractions}</code> <code>{elution_volume}</code>. Your wording is remembered.</p>
+              <div id="handling-words" class="nb-fields" style="margin-top:12px"></div>
+            </div>
+            <div class="group">
+              <h3>Also in the block</h3>
+              <p class="hint" style="margin:0">The buffer on each inlet and the phases ticked, from Method; the fractions kept, from Fractions; the two figures, from Overview and Elution.</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </aside>
+
+    <main class="bench-main" id="main">
+      <section class="plot-area" id="plot-area" aria-label="Chromatogram">
+        <div class="plot-bar" id="plot-bar" hidden></div>
+        <div class="plot-fit" id="plot-fit" hidden>
+          <canvas class="chart" id="chart"></canvas>
+          <div class="crosshair" id="crosshair" hidden></div>
+          <div class="drag-box" id="drag-box" hidden></div>
+          <div class="tooltip" id="tooltip" hidden></div>
+          <div class="nb-figures" id="nb-figures" hidden>
+            <figure><figcaption>A. Purification chromatogram</figcaption><img id="nb-fig-overview" alt="Chromatogram of the whole run"></figure>
+            <figure><figcaption>B. Elution profile</figcaption><img id="nb-fig-focus" alt="Chromatogram zoomed on the elution"></figure>
+          </div>
+        </div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a UNICORN result export">
+          <input id="file" type="file" accept=".zip,application/zip" hidden>
+          <p class="drop-title">Drop a UNICORN result <code>.zip</code> here</p>
+          <p class="drop-sub">or <span class="link-like" style="color:var(--accent);text-decoration:underline">choose a file</span>. A zip of result zips also works.</p>
+        </div>
+        <div class="hint-bar">
+          <p class="hidden-text" id="hint-live" aria-live="polite" aria-atomic="true"></p>
+          <p class="hint-now" aria-hidden="true"><span class="hint-tool" id="hint-tool">Run</span><span class="hint-text" id="hint-text"></span></p>
+          <p class="hint-summary" id="hint-summary"></p>
+        </div>
+      </section>
+      <div class="sheet-divider" id="divider" role="separator" aria-orientation="horizontal" aria-label="Height of the tables" aria-controls="sheet" tabindex="0" hidden></div>
+      <section class="sheet" id="sheet" aria-label="Tables" hidden>
+        <div class="sheet-tabs" role="tablist" aria-label="Tables" id="sheet-tabs"></div>
+        <div class="sheet-body" role="tabpanel" id="tab-run" data-tab="run" aria-labelledby="tab-button-run" tabindex="0">
+          <div class="sheet-bar">
+            <span class="seg" id="run-views" role="group" aria-label="Show">
+              <button type="button" class="btn" data-run-view="details">Details</button><button type="button" class="btn" data-run-view="variables">Method variables</button><button type="button" class="btn" data-run-view="log">Run log</button>
+            </span>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="copy-run">Copy</button>
+          </div>
+          <div id="run-table"></div>
+        </div>
+        <div class="sheet-body" role="tabpanel" id="tab-method" data-tab="method" aria-labelledby="tab-button-method" tabindex="0" hidden>
+          <div class="sheet-bar">
+            <p class="sheet-note" id="method-sheet-note"></p>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="copy-method">Copy as text</button>
+          </div>
+          <div class="method-sheet">
+            <div class="summary-wrap"><table class="data summary nowrap" id="summary-table"><thead></thead><tbody></tbody></table></div>
+            <div class="phase-tables" id="phase-tables"></div>
+          </div>
+        </div>
+        <div class="sheet-body" role="tabpanel" id="tab-fractions" data-tab="fractions" aria-labelledby="tab-button-fractions" tabindex="0" hidden>
+          <div class="sheet-bar">
+            <p class="sheet-note" id="fraction-note"></p>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="copy-fractions">Copy</button>
+          </div>
+          <table class="data nowrap" id="fraction-table"><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="sheet-body" role="tabpanel" id="tab-notebook" data-tab="notebook" aria-labelledby="tab-button-notebook" tabindex="0" hidden>
+          <div class="sheet-bar">
+            <p class="sheet-note">The block as it will be pasted. Edit it here before copying; a change made elsewhere afterwards rebuilds it.</p>
+            <p class="block-dirty" id="block-dirty" hidden>Edited by hand, so the form is not applied.
               <button type="button" class="link" id="rebuild-block">Rebuild from the form</button></p>
-            <div id="block" class="block" contenteditable="true" spellcheck="false" aria-label="Notebook block, editable"></div>
           </div>
+          <div id="block" class="block" contenteditable="true" spellcheck="false" aria-label="Notebook block, editable"></div>
         </div>
       </section>
-
-      <!-- the rest: older outputs and the run in full -->
-      <details class="card more">
-        <summary>Downloads, method text and run log</summary>
-        <div class="more-body">
-          <fieldset>
-            <legend>Download</legend>
-            <label class="check"><input type="checkbox" name="out" value="png" checked> Whole-run chromatogram (PNG)</label>
-            <label class="check"><input type="checkbox" name="out" value="png2"> Elution chromatogram (PNG)</label>
-            <label class="check"><input type="checkbox" name="out" value="selected" checked> Selected curves (CSV)</label>
-            <label class="check"><input type="checkbox" name="out" value="all" checked> All curves (CSV)</label>
-            <label class="check"><input type="checkbox" name="out" value="method" checked> Method &amp; run log (TXT)</label>
-            <label class="row">Resolution
-              <select id="res">
-                <option value="1">Standard (1600 px wide)</option>
-                <option value="2" selected>High (3200 px wide)</option>
-              </select>
-            </label>
-            <label class="check"><input type="checkbox" id="add-time"> Add time column (min) to the CSVs</label>
-            <label class="check"><input type="checkbox" id="add-cv"> Add column volumes (CV) column to the CSVs</label>
-            <label class="check"><input type="checkbox" id="csv-range"> Limit CSVs to the elution range above</label>
-            <button type="button" id="download" class="primary">Download</button>
-            <p class="hint" id="download-note"></p>
-          </fieldset>
-
-          <div class="card-head">
-            <h3>Run</h3>
-            <button type="button" class="copy" id="copy-run">Copy</button>
-          </div>
-          <dl id="run-info" class="kv"></dl>
-
-          <div class="card-head">
-            <h3>Method as text</h3>
-            <button type="button" class="copy" id="copy-method" title="Copies inlets and phases as plain text">Copy</button>
-          </div>
-          <ul id="inlet-list" class="inlets"></ul>
-          <ol id="phase-list" class="phases"></ol>
-          <details>
-            <summary>Method variables (<span id="var-count">0</span>)</summary>
-            <table id="var-table" class="data"><tbody></tbody></table>
-          </details>
-          <details>
-            <summary>Method outline</summary>
-            <pre id="method-outline"></pre>
-          </details>
-          <details>
-            <summary>Run log (<span id="log-count">0</span> entries)</summary>
-            <div class="scroll">
-              <table id="log-table" class="data">
-                <thead><tr><th class="num">ml</th><th class="num">min</th><th>Entry</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </details>
-        </div>
-      </details>
-    </div>
-  </main>
-
-  <footer>
-    Tested on UNICORN 7.12 exports from an ÄKTA pure.
-    <a href="https://github.com/Edan97/FPLC-ed">Source on GitHub</a>
-  </footer>
+    </main>
+  </div>
+</div>
 </body>
 </html>

@@ -5,14 +5,14 @@
 // section. Before a run is loaded only the first section can be chosen.
 
 /** The sections, in the strip's order. */
-export const SECTIONS = ["run", "chromatogram", "elution", "method", "fractions", "notebook"];
+export const SECTIONS = ["run", "overview", "elution", "method", "fractions", "notebook"];
 
 /** The strip's groups: the run, the two figures, the tables, the output. */
-export const SECTION_GROUPS = [["run"], ["chromatogram", "elution"], ["method", "fractions"], ["notebook"]];
+export const SECTION_GROUPS = [["run"], ["overview", "elution"], ["method", "fractions"], ["notebook"]];
 
 export const SECTION_NAMES = {
   run: "Run",
-  chromatogram: "Chromatogram",
+  overview: "Overview",
   elution: "Elution",
   method: "Method",
   fractions: "Fractions",
@@ -28,7 +28,7 @@ export const TAB_NAMES = { run: "Run", method: "Method", fractions: "Fractions",
 // sheet as it was.
 const SHEET_FOR = {
   run: "run",
-  chromatogram: null,
+  overview: null,
   elution: null,
   method: "method",
   fractions: "fractions",
@@ -85,12 +85,12 @@ export function foldPanel(s, folded) {
 }
 
 /**
- * After a run is loaded: Run when the file held several runs to choose from, the chromatogram
+ * After a run is loaded: Run when the file held several runs to choose from, the overview
  * otherwise, with the run's details in the sheet. Opening another file keeps the section chosen.
  */
 export function afterLoad(s, { several = false } = {}) {
   if (s.loaded) return s;
-  return { ...s, loaded: true, section: several ? "run" : "chromatogram", sheet: "run", folded: false };
+  return { ...s, loaded: true, section: several ? "run" : "overview", sheet: "run", folded: false };
 }
 
 /** The section a key moves to in the strip (arrows, Home, End), skipping those not available. */
