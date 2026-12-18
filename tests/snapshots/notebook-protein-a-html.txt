@@ -1,0 +1,513 @@
+<table border="1">
+<tr>
+<th>Construct Name</th>
+<td>XP000-001</td>
+</tr>
+<tr>
+<th>VH/VL pairing</th>
+<td>VH1/VL1</td>
+</tr>
+<tr>
+<th>Lot Number</th>
+<td>LOT-1</td>
+</tr>
+<tr>
+<th>Expression cell line</th>
+<td>Expi293F</td>
+</tr>
+<tr>
+<th>Harvest Volume</th>
+<td>100mL</td>
+</tr>
+<tr>
+<th>Titre (mg/L) by SPR</th>
+<td>162</td>
+</tr>
+<tr>
+<th>mg in supernatant</th>
+<td>16.2</td>
+</tr>
+<tr>
+<th>Purification Method</th>
+<td>Protein A</td>
+</tr>
+<tr>
+<th>Column used</th>
+<td>1 mL HiTrap MabSelect SuRe</td>
+</tr>
+<tr>
+<th>Loading method</th>
+<td>Peristaltic pump</td>
+</tr>
+<tr>
+<th>Desalting column</th>
+<td>PD-10</td>
+</tr>
+<tr>
+<th>Molecular Weight (Da)</th>
+<td>144652.1</td>
+</tr>
+<tr>
+<th>Extinction Coefficient (M-1 cm-1)</th>
+<td>229500</td>
+</tr>
+<tr>
+<th>E1%</th>
+<td>15.87</td>
+</tr>
+<tr>
+<th>Final Concentration of the sample</th>
+<td>2.675</td>
+</tr>
+<tr>
+<th>Volume (mL)</th>
+<td>3</td>
+</tr>
+<tr>
+<th>Total Quantity (mg)</th>
+<td>8.025</td>
+</tr>
+<tr>
+<th>Storage Buffer</th>
+<td>PBS pH 7.4</td>
+</tr>
+<tr>
+<th>Purity by SE-HPLC</th>
+<td>&gt;98% main species</td>
+</tr>
+</table>
+<h2>1. Purification Run</h2>
+<p>Result: XP000 example result 001</p>
+<p>Method: 1ml mAb selectSuRe ProteinA_CW_Elute</p>
+<p>Column: HiTrap MabSelect SuRe, 1 ml (0.962 ml)</p>
+<p>System: AKTA Pure</p>
+<p>Started: 2026-01-01 09:00</p>
+<p>Folder: /DefaultHome/RESULTS/User</p>
+<p>UNICORN version: 7.12.0.2623</p>
+<h2>2. Purification Method</h2>
+<h3>Inlets used</h3>
+<table border="1">
+<tr>
+<th>Inlet</th>
+<th>Buffer</th>
+<th>Used</th>
+</tr>
+<tr>
+<td>A1</td>
+<td>PBS pH 7.4</td>
+<td>19.29 ml + system wash</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Milli-Q</td>
+<td>5.38 ml + system wash</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>100 mM NaOH</td>
+<td>2.89 ml + system wash</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>20 mM citric acid pH 3.4</td>
+<td>4.83 ml + system wash</td>
+</tr>
+</table>
+<h3>Summary of the phases</h3>
+<table border="1">
+<tr>
+<th>Method phase</th>
+<th>Column position</th>
+<th>Volume (CV)</th>
+<th>Flow rate (mL/min)</th>
+<th>Inlet/Buffer</th>
+<th>Outlet/Destination</th>
+</tr>
+<tr>
+<td>1. Column Wash</td>
+<td>1</td>
+<td>10</td>
+<td>1</td>
+<td>A1 (PBS pH 7.4)</td>
+<td>Fraction collector</td>
+</tr>
+<tr>
+<td>2. Elution 1 pH 3.4</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>B1 (20 mM citric acid pH 3.4)</td>
+<td>Fraction collector</td>
+</tr>
+<tr>
+<td>3. MQW wash</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>A2 (Milli-Q)</td>
+<td>Waste</td>
+</tr>
+<tr>
+<td>4. Column CIP</td>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td>A3 (100 mM NaOH)</td>
+<td>Waste</td>
+</tr>
+</table>
+<h3>Method Settings</h3>
+<table border="1">
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>Column</td>
+<td>HiTrap MabSelect SuRe, 1 ml (0.962 ml)</td>
+</tr>
+<tr>
+<td>Column volume</td>
+<td>0.962 ml</td>
+</tr>
+<tr>
+<td>Method base unit</td>
+<td>CV</td>
+</tr>
+<tr>
+<td>Flow rate unit</td>
+<td>ml/min</td>
+</tr>
+<tr>
+<td>Pressure limit, pre-column</td>
+<td>0.50 MPa</td>
+</tr>
+<tr>
+<td>Pressure limit, delta-column</td>
+<td>0.30 MPa</td>
+</tr>
+<tr>
+<td>UV 1</td>
+<td>280 nm</td>
+</tr>
+<tr>
+<td>UV 2</td>
+<td>Off</td>
+</tr>
+<tr>
+<td>UV 3</td>
+<td>214 nm</td>
+</tr>
+<tr>
+<td>UV averaging time</td>
+<td>5.0 sec</td>
+</tr>
+<tr>
+<td>Injection valve</td>
+<td>Manual load</td>
+</tr>
+<tr>
+<td>Column position</td>
+<td>1, down flow</td>
+</tr>
+<tr>
+<td>pH valve</td>
+<td>In-line, In-line</td>
+</tr>
+<tr>
+<td>Inlet A</td>
+<td>A1</td>
+</tr>
+<tr>
+<td>Inlet B</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>Air sensor alarm, inlet A</td>
+<td>Enabled</td>
+</tr>
+<tr>
+<td>Air sensor alarm, sample inlet</td>
+<td>Disabled</td>
+</tr>
+<tr>
+<td>Flow rate</td>
+<td>1.000 ml/min</td>
+</tr>
+</table>
+<h3>Column Wash</h3>
+<table border="1">
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>Inlet A</td>
+<td>A1</td>
+</tr>
+<tr>
+<td>Inlet B</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>0.0 %B, step</td>
+</tr>
+<tr>
+<td>Flow rate</td>
+<td>1.000 ml/min</td>
+</tr>
+<tr>
+<td>When the last tube is filled</td>
+<td>Pause</td>
+</tr>
+<tr>
+<td>Fractionation</td>
+<td>45.0 ml each, 50 ml tubes, Next tube</td>
+</tr>
+<tr>
+<td>Wash length</td>
+<td>10 CV</td>
+</tr>
+<tr>
+<td>Ran: volume</td>
+<td>0.00–9.66 ml (9.66 ml, 10 CV)</td>
+</tr>
+<tr>
+<td>Ran: time</td>
+<td>0.1–9.7 min</td>
+</tr>
+<tr>
+<td>Ran: A1 (PBS pH 7.4)</td>
+<td>9.66 ml (10 CV)</td>
+</tr>
+<tr>
+<td>Ran: fractions</td>
+<td>1.A.1 (1)</td>
+</tr>
+<tr>
+<td>Ran: note</td>
+<td>Fractionation stopped at 9.65 ml (end of phase)</td>
+</tr>
+</table>
+<h3>Elution 1 pH 3.4</h3>
+<table border="1">
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>Inlet A</td>
+<td>A1</td>
+</tr>
+<tr>
+<td>Inlet B</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>100.0 %B, step</td>
+</tr>
+<tr>
+<td>Flow rate</td>
+<td>1.000 ml/min</td>
+</tr>
+<tr>
+<td>When the last tube is filled</td>
+<td>Pause</td>
+</tr>
+<tr>
+<td>Fractionation</td>
+<td>1.0 ml each, 15 ml tubes, Next tube</td>
+</tr>
+<tr>
+<td>Isocratic length</td>
+<td>5 CV</td>
+</tr>
+<tr>
+<td>Ran: volume</td>
+<td>9.66–14.50 ml (4.84 ml, 5 CV)</td>
+</tr>
+<tr>
+<td>Ran: time</td>
+<td>9.7–14.6 min</td>
+</tr>
+<tr>
+<td>Ran: B1 (20 mM citric acid pH 3.4)</td>
+<td>4.83 ml (5 CV)</td>
+</tr>
+<tr>
+<td>Ran: fractions</td>
+<td>3.A.1 to 3.A.5 (5)</td>
+</tr>
+<tr>
+<td>Ran: note</td>
+<td>Fractionation stopped at 14.49 ml (end of phase)</td>
+</tr>
+</table>
+<h3>MQW wash</h3>
+<table border="1">
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>Inlet A</td>
+<td>A2</td>
+</tr>
+<tr>
+<td>Inlet B</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>Flow rate</td>
+<td>1.000 ml/min</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>0.0 %B, step</td>
+</tr>
+<tr>
+<td>System wash</td>
+<td>15 ml to Injection valve (W1)</td>
+</tr>
+<tr>
+<td>Equilibrate length</td>
+<td>5 CV</td>
+</tr>
+<tr>
+<td>Ran: volume</td>
+<td>14.50–19.89 ml (5.39 ml, 5.6 CV)</td>
+</tr>
+<tr>
+<td>Ran: time</td>
+<td>14.6–20.0 min</td>
+</tr>
+<tr>
+<td>Ran: A2 (Milli-Q)</td>
+<td>5.38 ml (5.6 CV)</td>
+</tr>
+</table>
+<h3>Column CIP</h3>
+<table border="1">
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+<tr>
+<td>pH valve</td>
+<td>Off-line, In-line</td>
+</tr>
+<tr>
+<td>Inlet A</td>
+<td>A3</td>
+</tr>
+<tr>
+<td>Inlet B</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>Column position</td>
+<td>1, down flow</td>
+</tr>
+<tr>
+<td>Outlet valve</td>
+<td>Waste</td>
+</tr>
+<tr>
+<td>Flow rate</td>
+<td>1.000 ml/min</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>0.0 %B, step</td>
+</tr>
+<tr>
+<td>System wash</td>
+<td>15 ml to Injection valve (W1)</td>
+</tr>
+<tr>
+<td>Column maintenance step length</td>
+<td>3 CV</td>
+</tr>
+<tr>
+<td>pH valve</td>
+<td>In-line, In-line</td>
+</tr>
+<tr>
+<td>Ran: volume</td>
+<td>19.89–22.78 ml (2.90 ml, 3 CV)</td>
+</tr>
+<tr>
+<td>Ran: time</td>
+<td>20.0–22.9 min</td>
+</tr>
+<tr>
+<td>Ran: A3 (100 mM NaOH)</td>
+<td>2.89 ml (3 CV)</td>
+</tr>
+</table>
+<h2>3. Results</h2>
+<h3>A. Purification chromatogram</h3>
+<p>
+<img width="800" alt="Chromatogram of the whole run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+</p>
+<h3>Fractions kept</h3>
+<table border="1">
+<tr>
+<th>Fraction</th>
+<th>Phase</th>
+<th>Volume (ml)</th>
+<th>Size (ml)</th>
+<th>Intake</th>
+<th>Max A280 (mAU)</th>
+<th>A280 area (mAU·ml)</th>
+<th>A214 area (mAU·ml)</th>
+</tr>
+<tr>
+<td>3.A.2</td>
+<td>Elution 1 pH 3.4</td>
+<td>10.69–11.69</td>
+<td>1.00</td>
+<td>B1 (20 mM citric acid pH 3.4)</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3.A.3</td>
+<td>Elution 1 pH 3.4</td>
+<td>11.69–12.69</td>
+<td>1.00</td>
+<td>B1 (20 mM citric acid pH 3.4)</td>
+<td>130</td>
+<td>29</td>
+<td>87</td>
+</tr>
+<tr>
+<td>3.A.4</td>
+<td>Elution 1 pH 3.4</td>
+<td>12.69–13.69</td>
+<td>1.00</td>
+<td>B1 (20 mM citric acid pH 3.4)</td>
+<td>769</td>
+<td>478</td>
+<td>1433</td>
+</tr>
+<tr>
+<td>3.A.5</td>
+<td>Elution 1 pH 3.4</td>
+<td>13.69–14.49</td>
+<td>0.80</td>
+<td>B1 (20 mM citric acid pH 3.4)</td>
+<td>784</td>
+<td>608</td>
+<td>1824</td>
+</tr>
+</table>
+<h3>B. Elution profile (zoomed in view)</h3>
+<p>
+<img width="800" alt="Chromatogram zoomed on the elution" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+</p>
+<h2>4. Handling after purification</h2>
+<p>Fractions 3.A.2, 3.A.3, 3.A.4, 3.A.5 were combined (3.8 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into PBS pH 7.4 on a PD-10 column.</p>

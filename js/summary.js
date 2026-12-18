@@ -329,9 +329,13 @@ export function phaseHeader(ph) {
  * unfilled line can be completed after pasting.
  */
 export function inletLine(i, buffers = {}) {
-  const vol = i.prime >= 0.005 ? `${ml(i.total - i.prime)} injected + ${ml(i.prime)} prime`
+  return `${i.inlet} (${inletUse(i)}): ${buffers[i.inlet] || ""}`.trimEnd();
+}
+
+/** "100.73 ml + system wash", "8.04 ml injected + 1.07 ml prime" or "system wash only". */
+export function inletUse(i) {
+  return i.prime >= 0.005 ? `${ml(i.total - i.prime)} injected + ${ml(i.prime)} prime`
     : i.total > 0 ? `${ml(i.total)}${i.washed ? " + system wash" : ""}` : "system wash only";
-  return `${i.inlet} (${vol}): ${buffers[i.inlet] || ""}`.trimEnd();
 }
 
 /** "A1 (PBS)" or, for a mix, "B1 (Glycine) 95% + A1 (PBS) 5%". */
