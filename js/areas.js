@@ -106,6 +106,20 @@ export function whole(v) {
   return String(r === 0 ? 0 : r);
 }
 
+/** A number to a fixed count of decimals, with no "-0.000". */
+export function fixed(v, digits) {
+  const t = v.toFixed(digits);
+  return /^-0(\.0*)?$/.test(t) ? t.slice(1) : t;
+}
+
+/** More elution fractions than this and none is kept by default (SEC, for one). */
+export const MAX_DEFAULT_KEPT = 12;
+
+/** Whether the fractions are few enough to start with the elution ones kept. */
+export function keepElutionByDefault(fractions) {
+  return fractions.filter(isElutionFraction).length <= MAX_DEFAULT_KEPT;
+}
+
 /** The UV curves that were recorded (not switched off): [{name, nm, curve}] in channel order. */
 export function uvChannels(result) {
   return result.curves

@@ -278,6 +278,7 @@ export function assembleModel({ result, summary, tables, form, fractions, figure
       .filter((p) => p.rows.length),
     kept: keptTable(kept),
     figures: { overview: figures.overview ?? null, focus: figures.focus ?? null },
+    handlingTitle: values.desaltingColumn ? "4. Desalting" : "4. Handling after purification",
     handling: fillHandling(form.handling, kept, values),
   };
 }
@@ -287,7 +288,7 @@ const PNG_URL = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 /**
  * The block is built from one model object:
  *   { header:[[label,value]], run:[[label,value]], inlets:{head,rows}, summary:{head,rows},
- *     phases:[{title, rows}], kept:{head,rows}, figures:{overview, focus, omitted}, handling }
+ *     phases:[{title, rows}], kept:{head,rows}, figures:{overview, focus, omitted}, handlingTitle, handling }
  * Figures are PNG data URLs or null; `omitted` leaves a line saying where to paste them.
  */
 
@@ -355,7 +356,7 @@ export function buildBlock(doc, m) {
   }
   root.append(el(doc, "h3", "B. Elution profile (zoomed in view)"));
   root.append(figure(doc, m.figures.focus, "Chromatogram zoomed on the elution", m.figures.omitted));
-  root.append(el(doc, "h2", "4. Handling after purification"));
+  root.append(el(doc, "h2", m.handlingTitle));
   root.append(el(doc, "p", m.handling));
   return root;
 }

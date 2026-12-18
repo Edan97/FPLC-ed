@@ -176,7 +176,11 @@ test("sections come in her order and numbering", () => {
   assert.deepEqual(heads.slice(0, 3), ["1. Purification Run", "2. Purification Method", "Inlets used"]);
   assert.equal(heads.indexOf("3. Results") > heads.indexOf("Column CIP"), true);
   const results = heads.slice(heads.indexOf("3. Results"));
-  assert.deepEqual(results, ["3. Results", "A. Purification chromatogram", "Fractions kept", "B. Elution profile (zoomed in view)", "4. Handling after purification"]);
+  assert.deepEqual(results, ["3. Results", "A. Purification chromatogram", "Fractions kept", "B. Elution profile (zoomed in view)", "4. Desalting"]);
+  const bare = filled();
+  bare.form.values.desaltingColumn = "";
+  const bareHeads = [...blockHtml(buildBlock(doc, assembleModel(bare))).matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
+  assert.equal(bareHeads.at(-1), "4. Handling after purification");
   assert.ok(!heads.includes("Equilibration"), "an unticked phase is left out");
   assert.ok(heads.includes("Method Settings") && heads.includes("MQW wash"));
 });

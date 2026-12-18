@@ -4,7 +4,7 @@ import { orderCurves, shortName, buildTable, toCsv } from "./table.js";
 import { drawChromatogram, curveColor, nearestIndex } from "./plot.js";
 import { phaseSummary, phaseHeader, phaseLines, summaryText, inletLine, inletUse, mixText } from "./summary.js";
 import { methodTables, summaryRows, SUMMARY_COLUMNS } from "./method.js";
-import { fractionAreas, isElutionFraction, pathLength, whole, BASELINES } from "./areas.js";
+import { fractionAreas, isElutionFraction, keepElutionByDefault, MAX_DEFAULT_KEPT, pathLength, whole, fixed, BASELINES } from "./areas.js";
 import { focusRange } from "./focus.js";
 import {
   HEADER_FIELDS, newForm, effectiveValues, derivedValues, suggestConstruct, fillFromRecord, numberIn,
@@ -24,6 +24,7 @@ let summary = null; // inlets and per-phase usage
 let tables = null; // the method: programmed and ran, with a tick per phase
 let ticks = new Map(); // phase index -> ticked (kept across rebuilds of the tables)
 let fractions = []; // fraction rows with areas and a kept flag
+let keptByDefault = true; // false when the elution had too many fractions to start with any kept
 let kept = new Map(); // fraction index -> kept
 let form = null; // the notebook form
 let auto = null; // the automatic range for the elution figure
@@ -517,8 +518,9 @@ function methodText() {
 function recomputeFractions() {
   const v = form.values;
   const molecule = { mw: numberIn(v.mw), ext: numberIn(v.ext) };
-  fractions = fractionAreas(run, summary, { baseline: $("baseline").value, molecule, pathCm })
-    .map((f, i) => ({ ...f, kept: kept.has(i) ? kept.get(i) : isElutionFraction(f), index: i }));
+  const rows = fractionAreas(run, summary, { baseline: $("baseline").value, molecule, pathCm });
+  keptByDefault = keepElutionByDefault(rows);
+  fractions = rows.map((f, i) => ({ ...f, kept: kept.has(i) ? kept.get(i) : keptByDefault && isElutionFraction(f), index: i }));
   fillFractionTable();
 }
 
@@ -537,6 +539,7 @@ function fillFractionTable() {
     ? "The mg estimate uses the molecular weight and extinction coefficient from the form, is shown here only and is not in the block."
     : "Type the molecular weight and extinction coefficient in the form below to see an estimate of the mg in each fraction.");
   if (fractions.some((f) => f.saturated)) note.push("A fraction marked saturated reached the detector's ceiling, so its area and estimate are low.");
+  if (!keptByDefault) note.unshift(`This elution has more than ${MAX_DEFAULT_KEPT} fractions, so none is marked kept to start with. Tick the ones to keep.`);
   $("fraction-note").textContent = note.join(" ");
 
   const cols = [
@@ -551,7 +554,7 @@ function fillFractionTable() {
       value: (f) => { const w = f.waves.find((x) => x.nm === nm); return w ? whole(w.area) : ""; },
     })),
     { label: "A280 baseline (mAU)", value: (f) => f.waves.find((w) => w.nm === 280)?.baseline.toFixed(1) ?? "", num: true },
-    ...(haveMass ? [{ label: "mg, estimate", value: (f) => (f.mg === null ? "" : f.mg.toFixed(3)), num: true }] : []),
+    ...(haveMass ? [{ label: "mg, estimate", value: (f) => (f.mg === null ? "" : fixed(f.mg, 3)), num: true }] : []),
     { label: "", value: (f) => (f.saturated ? "Saturated: area and estimate are low" : "") },
   ];
   table.tHead.replaceChildren(headRow(["Kept", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 1 : -1)).filter((j) => j > 0)));

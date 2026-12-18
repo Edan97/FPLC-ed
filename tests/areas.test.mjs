@@ -2,7 +2,7 @@
 // and the on-screen mass estimate.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { trapezoidArea, valueAt, flatTops, fractionAreas, pathLength, uvChannels, isElutionFraction } from "../js/areas.js";
+import { trapezoidArea, valueAt, flatTops, fractionAreas, pathLength, uvChannels, isElutionFraction, fixed, keepElutionByDefault } from "../js/areas.js";
 import { phaseSummary } from "../js/summary.js";
 import { loadFixture } from "./helpers.mjs";
 
@@ -142,4 +142,16 @@ test("on a run without a 214 nm trace there is one wavelength", () => {
   const run = loadFixture("protein-a");
   const rows = fractionAreas(run, phaseSummary(run));
   assert.deepEqual(rows[0].waves.map((w) => w.nm), [280]);
+});
+
+test("a tiny negative number never prints as -0.000", () => {
+  assert.equal(fixed(-0.0004, 3), "0.000");
+  assert.equal(fixed(-0.0006, 3), "-0.001");
+  assert.equal(fixed(1.23456, 3), "1.235");
+});
+
+test("a long elution (SEC) keeps nothing by default", () => {
+  const many = Array.from({ length: 13 }, () => ({ phase: "Elution" }));
+  assert.equal(keepElutionByDefault(many), false);
+  assert.equal(keepElutionByDefault(many.slice(1)), true);
 });

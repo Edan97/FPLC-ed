@@ -509,5 +509,5 @@
 <p>
 <img width="800" alt="Chromatogram zoomed on the elution" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
 </p>
-<h2>4. Handling after purification</h2>
+<h2>4. Desalting</h2>
 <p>Fractions 3.A.2, 3.A.3, 3.A.4, 3.A.5 were combined (3.8 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into PBS pH 7.4 on a PD-10 column.</p>

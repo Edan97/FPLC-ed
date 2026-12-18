@@ -154,6 +154,6 @@ B. Elution profile (zoomed in view)
 
 [Chromatogram zoomed on the elution: see the image]
 
-4. Handling after purification
+4. Desalting
 
 Fractions 3.A.2, 3.A.3, 3.A.4, 3.A.5 were combined (3.8 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into PBS pH 7.4 on a PD-10 column.
