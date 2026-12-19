@@ -1,12 +1,13 @@
 // The Fractions section: the baseline and path length for the areas and the molecule for the mass
 // estimate (panel), and the fraction table with its kept ticks (the Fractions part). A fraction
 // clicked on a figure is picked in the table (and, while Fractions is chosen, kept or let go); a
-// row clicked is picked on the figures.
+// row clicked is picked on the figures. A kept fraction has a role, for BDB.
 import { BASELINES, MAX_DEFAULT_KEPT, isElutionFraction, pathLength, whole, fixed } from "../areas.js";
 import { mixText } from "../summary.js";
 import { changed } from "../store.js";
 import { $, h, headRow, tableText, copyText } from "./dom.js";
 import { fractionsOf } from "./model.js";
+import { ROLES, ROLE_NAMES } from "../bdb/reading.js";
 
 export function mountFractions(store) {
   $("baseline").replaceChildren(...Object.entries(BASELINES).map(([v, label]) => new Option(label, v)));
@@ -48,6 +49,21 @@ export function mountFractions(store) {
     ];
   }
 
+  // A kept fraction's role for BDB: product, flow-through or other. It starts at what the
+  // fraction's phase suggests (product for elution, flow-through for a wash or the load).
+  function roleSelect(f, i) {
+    const sel = h("select", {
+      className: "role-select",
+      attrs: { "aria-label": `Role of fraction ${f.name}` },
+      on: {
+        click: (e) => e.stopPropagation(),
+        change: (e) => store.set((x) => ({ ...x, roles: { ...x.roles, [i]: e.target.value } })),
+      },
+    }, ROLES.map((r) => new Option(ROLE_NAMES[r], r)));
+    sel.value = f.role;
+    return sel;
+  }
+
   function fillTable(s, fractions) {
     const table = $("fraction-table");
     if (!fractions.length) {
@@ -56,7 +72,7 @@ export function mountFractions(store) {
       return;
     }
     const cols = columns(s, fractions);
-    table.tHead.replaceChildren(headRow(["Kept", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 1 : -1))));
+    table.tHead.replaceChildren(headRow(["Kept", "Role", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 2 : -1))));
     table.tBodies[0].replaceChildren(...fractions.map((f, i) => {
       const box = h("input", {
         type: "checkbox", checked: f.kept,
@@ -75,7 +91,7 @@ export function mountFractions(store) {
             ? { ...x, pickedFraction: null, pickedFrom: null }
             : { ...x, pickedFraction: i, pickedFrom: "fractions" })),
         },
-      }, h("td", {}, box), cols.map((c) => h("td", { className: c.num ? "num" : c.flag ? "flag" : "" }, c.value(f))));
+      }, h("td", {}, box), h("td", { className: "role" }, f.kept ? roleSelect(f, i) : ""), cols.map((c) => h("td", { className: c.num ? "num" : c.flag ? "flag" : "" }, c.value(f))));
     }));
   }
 

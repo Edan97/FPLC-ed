@@ -15,6 +15,11 @@
     <span class="tagline" id="tagline">UNICORN result to notebook page</span>
     <span class="file-chip" id="file-chip" hidden><b id="file-name"></b><span id="file-meta"></span></span>
     <button type="button" class="btn quiet" id="open-another" hidden>Open another</button>
+    <div class="menu bdb-top" id="bdb-top" hidden>
+      <button type="button" class="btn quiet" id="bdb-share-top" title="Send the export, both figures and this reading to BDB, where the lab can see it.">Share to BDB</button>
+      <button type="button" class="btn quiet" id="bdb-save-top" title="Keep the export and this reading under your BDB login, to open again later. Others do not see it.">Save to account</button>
+      <div class="popover bdb-notice" id="bdb-notice" role="status" hidden></div>
+    </div>
     <span class="spacer"></span>
     <div class="menu">
       <button type="button" class="btn quiet" id="howto-button" aria-expanded="false" aria-controls="howto">How to export</button>
@@ -150,6 +155,16 @@
               <label class="row"><span>ε280</span><span><input id="fr-ext" type="text" inputmode="decimal" style="width:7rem"> <span class="unit">M⁻¹ cm⁻¹</span></span></label>
               <p class="hint">Optional. Not kept after the page is closed.</p>
             </div>
+            <div class="group" id="target-group" hidden>
+              <h3><label for="target">Target protein</label></h3>
+              <div class="combo">
+                <input id="target" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                  aria-expanded="false" aria-controls="target-list" placeholder="Name, lot or culture code">
+                <ul class="combo-list" id="target-list" role="listbox" aria-label="Proteins in BDB" hidden></ul>
+              </div>
+              <div id="target-guess" class="target-guess" hidden></div>
+              <p class="hint" id="target-note" aria-live="polite"></p>
+            </div>
             <div class="group">
               <h3>Kept</h3>
               <div class="buttons">
@@ -167,6 +182,19 @@
               <button type="button" class="btn" id="copy-block-text">Copy text and tables</button>
               <p class="hint">Without the figures, for a notebook that drops pasted images. Then copy each figure from its part above.</p>
               <p class="copy-status" id="copy-status" role="status"></p>
+            </div>
+            <div class="group" id="bdb-card">
+              <h3>BDB</h3>
+              <div id="bdb-actions" hidden>
+                <div class="buttons">
+                  <button type="button" class="btn" id="bdb-share" title="Send the export, both figures and this reading to BDB, where the lab can see it.">Share to BDB</button>
+                  <button type="button" class="btn" id="bdb-save" title="Keep the export and this reading under your BDB login, to open again later. Others do not see it.">Save to account</button>
+                </div>
+                <p class="hint" id="bdb-step"></p>
+                <p class="hint">Nothing is sent until you press one of these.</p>
+              </div>
+              <p class="hint" id="bdb-absent">BDB is not behind this page, so there is nowhere to share to.</p>
+              <div id="bdb-outcome" class="bdb-outcome" role="status" aria-live="polite"></div>
             </div>
             <div class="group">
               <h3>Handling after the column</h3>

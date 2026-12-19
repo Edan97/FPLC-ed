@@ -16,6 +16,20 @@ the lab notebook: the run, the method (buffer per inlet, the phases ticked), the
 a handling paragraph. The entry's header table (construct, lot, titre and so on) is not produced here. Downloads
 (PNGs, CSVs, the method and run log) are in the top bar's Download menu.
 
+BDB. When BDB answers at the site root above the page (it is asked once a run is loaded), the top bar and the
+Notebook panel offer Share to BDB and Save to account (a draft only you see), as gel-ed does. Each sends the export
+as dropped (for a zip of results, the inner result's bytes), the reading (`js/bdb/reading.js`: the run, phases,
+inlets, UV channels, path length, baseline, every fraction with its areas, kept and role, the notebook block),
+the state to reopen from (`js/bdb/state.js`), both figures as PNGs at copy size, the kept fractions with their
+roles, and the target protein if you picked or confirmed one. A kept fraction has a role in the Fractions table
+(product, flow-through, other; an elution fraction starts as product, a wash or load fraction as flow-through).
+The Fractions panel's Target protein box looks proteins up in BDB as you type; on loading a run it shows BDB's
+guess from the run's name to confirm. `?open=<id>` or `?open=/purification/<id>/reading.json` reopens a run kept
+on BDB as it was left. With no BDB behind the page (opened from a local server, say), these stay hidden and the
+Notebook panel says so. `node bin/read-export.mjs RESULT.zip` prints the reading with the page's default
+choices, for BDB's ingest; it needs `npm install`. `js/version.js` names the version sent with each reading; bump
+it when what is read or sent changes.
+
 The page fills the window (`.frame`, `height: 100vh`); the hosting site's header script shortens `.frame` by its
 own height. Only the right-hand column scrolls; wide tables scroll sideways in their own box, and a table's
 header row stays at the top of the column while the table is read.
@@ -74,6 +88,9 @@ A zip that contains one or more result zips (e.g. a folder you zipped up) also w
 | `js/notebook.js` | The handling paragraph, remembered values, and the notebook block (HTML and text) |
 | `js/workbench.js`, `js/store.js` | Sections, following the scrolled column, the folded panel; the one state store |
 | `js/hits.js` | What a click or drag on the plot is over |
+| `js/bdb/` | BDB: the reading and state sent, the share request, the target box, reopening |
+| `js/version.js` | The version sent with each reading |
+| `bin/read-export.mjs` | The reading of an export with default choices, as JSON, for a reader with no page |
 | `js/app.js`, `js/ui/` | The page: each region subscribed to the store |
 | `vendor/jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1 for reading zips in the browser |
 | `tests/` | Tests for the lab-book summary on a Protein A purification and two desalting runs, plus edge cases |

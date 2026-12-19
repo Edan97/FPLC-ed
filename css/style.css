@@ -303,3 +303,33 @@ table.kv td { overflow-wrap: anywhere; }
 .block img { max-width: 100%; height: auto; }
 .block-dirty { margin: 0; color: var(--text-secondary); font-size: 13px; }
 pre.log { margin: 0; font-size: 12px; }
+
+/* ---- BDB: the two actions, what a press came to, and the target protein box */
+.bdb-top { display: inline-flex; gap: 0; }
+.bdb-notice { left: 0; right: auto; width: 360px; padding: 12px 16px; }
+.bdb-outcome:empty { display: none; }
+.bdb-outcome p, .bdb-notice p { margin: 0 0 6px; }
+.bdb-outcome ul, .bdb-notice ul { margin: 4px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+.bdb-outcome li + li, .bdb-notice li + li { margin-top: 4px; }
+.bdb-outcome .error, .bdb-notice .error { color: var(--error); }
+.bdb-outcome a, .bdb-notice a { color: var(--accent); }
+.combo { position: relative; }
+.combo input { width: 100%; }
+.combo-list {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  max-height: 320px; overflow-y: auto; background: var(--field); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.combo-list li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--accent-soft); }
+.combo-list .s-name { display: block; font-weight: 500; }
+.combo-list .s-line, .target-guess .s-line { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.combo-list .s-empty { cursor: default; color: var(--text-muted); }
+.combo-list .s-empty:hover { background: transparent; }
+.target-guess { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.target-guess .guess { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 8px; }
+.target-guess .guess > span { flex: 1; min-width: 0; }
+.target-guess .tag { font-size: 11px; line-height: 14px; padding: 0 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+table.data td.role { padding-top: 2px; padding-bottom: 2px; }
+.role-select { font-size: 12px; padding: 1px 4px; min-height: 0; }
+.hint a { color: var(--accent); }

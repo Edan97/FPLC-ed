@@ -29,10 +29,16 @@ export function row(values, numeric = []) {
   return h("tr", {}, values.map((v, j) => h("td", { className: numeric.includes(j) ? "num" : "" }, v ?? "")));
 }
 
+// a cell's text; a choice in it reads as the option chosen
+const cellText = (c) => {
+  const sel = c.querySelector("select");
+  return (sel ? sel.selectedOptions[0]?.text ?? "" : c.textContent).trim();
+};
+
 /** Tab-separated text of a table's rows, header included: pastes as a table into a spreadsheet. */
 export function tableText(table) {
   return Array.from(table.querySelectorAll("tr"))
-    .map((tr) => Array.from(tr.children).map((c) => c.textContent.trim()).join("\t"))
+    .map((tr) => Array.from(tr.children).map(cellText).join("\t"))
     .join("\n");
 }
 
