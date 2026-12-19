@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   bdbRoot, csrfToken, loginUrl, probe, shareForm, sendShare, readReply, runKey, rememberStep, rememberedStep,
 } from "../js/bdb/share.js";
-import { openAddress, reopen, stepPage } from "../js/bdb/reopen.js";
+import { openAddress, reopen, stepPage, stepOf, stepWords, dayWords } from "../js/bdb/reopen.js";
 import { createTargetBox, suggestionLine, matchedWords, TYPE_DELAY } from "../js/bdb/targets.js";
 import { STATE_VERSION } from "../js/bdb/state.js";
 
@@ -282,7 +282,7 @@ test("reopening fetches the reading, then the export, and reads the state", asyn
   assert.deepEqual(r.bytes, exportBytes);
   assert.equal(r.name, "SYNTH run 001.zip");
   assert.equal(r.state.baseline, "zero");
-  assert.equal(r.page, "/purification/12/");
+  assert.deepEqual(r.step, { page: "/purification/12/", draft: false, by: null, when: null }, "an answer without draft, shared_by and created reads as before");
   assert.equal(f.calls[1].url, "/files/57/download/");
 });
 
@@ -301,4 +301,22 @@ test("reopening says plainly why it could not", async () => {
   assert.match(r.message, /no export/);
   r = await reopen(stub(() => { throw new TypeError("Failed to fetch"); }), "/x");
   assert.match(r.message, /Couldn't reach BDB/);
+});
+
+test("a reopened run says whether it is a draft, and who sent it when", async () => {
+  const f = stub((url) => (url.endsWith("reading.json")
+    ? json(200, { export: "/f/", reading: {}, state: { version: 1 }, draft: true, shared_by: "A <b>Person</b>", created: "2026-12-19T03:21:09.512340+00:00" })
+    : new Response(exportBytes, { status: 200 })));
+  const r = await reopen(f, "/purification/12/reading.json");
+  assert.deepEqual(r.step, { page: "/purification/12/", draft: true, by: "A <b>Person</b>", when: "2026-12-19T03:21:09.512Z" });
+  assert.equal(stepWords(r.step, "UTC"), "saved by A <b>Person</b>, 19 Dec 2026", "the name is kept as text");
+  assert.equal(stepWords({ ...r.step, draft: false }, "UTC"), "shared by A <b>Person</b>, 19 Dec 2026");
+  assert.equal(stepWords({ ...r.step, by: null }, "UTC"), "saved 19 Dec 2026");
+  assert.equal(stepWords({ ...r.step, when: null, draft: false }), "shared by A <b>Person</b>");
+  assert.equal(stepWords(stepOf({}, "/purification/3/")), "");
+  assert.equal(stepWords(null), "");
+  assert.deepEqual(stepOf({ draft: "yes", shared_by: 7, created: "not a date" }, "/p/"), { page: "/p/", draft: false, by: null, when: null });
+  assert.equal(stepOf({ draft: true }, null), null);
+  assert.equal(dayWords("2026-12-14T03:21:09Z", "Australia/Sydney"), "14 Dec 2026");
+  assert.equal(dayWords("2026-12-14T23:30:00Z", "Australia/Sydney"), "15 Dec 2026", "the day where the reader is");
 });

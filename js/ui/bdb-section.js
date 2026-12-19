@@ -8,7 +8,7 @@ import { exportState, applyState } from "../bdb/state.js";
 import {
   bdbRoot, probe, csrfToken, loginUrl, shareForm, sendShare, runKey, rememberStep, rememberedStep,
 } from "../bdb/share.js";
-import { openAddress, reopen } from "../bdb/reopen.js";
+import { openAddress, reopen, stepWords } from "../bdb/reopen.js";
 import { createTargetBox, suggestionLine } from "../bdb/targets.js";
 import { blockText, assembleModel, buildBlock } from "../notebook.js";
 import { changed } from "../store.js";
@@ -242,9 +242,11 @@ export function mountBdb(store, { onStatus, openBytes }) {
       el.replaceChildren();
       return;
     }
+    const who = stepWords(st);
     el.replaceChildren(
       st.draft ? "Saved to your account before as " : "Shared to BDB before as ",
       h("a", { href: st.page }, "this run"),
+      who ? ` (${who})` : "",
       st.draft
         ? ". Saving again replaces that reading; sharing publishes it to the lab."
         : ". Sharing again replaces that reading; BDB keeps the earlier one in the run's history.",
@@ -268,10 +270,12 @@ export function mountBdb(store, { onStatus, openBytes }) {
       if (!(await openBytes(got.bytes, got.name))) return;
       const s = store.get();
       const { state: next, notes } = applyState(s, got.state, { tables: tablesOf(s), fractions: fractionsOf(s) });
-      store.set({ ...next, step: got.page ? { page: got.page, draft: false } : s.step });
+      store.set({ ...next, step: got.step ?? s.step });
       if (next.target) box.restore(next.target);
       const all = [...got.notes, ...notes];
-      onStatus(`Reopened from BDB${all.length ? `. ${all.join(" ")}` : "."}`);
+      const who = stepWords(got.step);
+      const from = got.step?.draft ? "Reopened from your account" : "Reopened from BDB";
+      onStatus(`${from}${who ? `: ${who}` : ""}.${all.length ? ` ${all.join(" ")}` : ""}`);
     })();
   }
 

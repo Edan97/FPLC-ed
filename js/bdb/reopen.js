@@ -34,7 +34,7 @@ const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 
 /**
  * Fetches what is needed to reopen. Returns, never throws:
- *   { ok: true, bytes, name, reading, state, notes, page }
+ *   { ok: true, bytes, name, reading, state, notes, step }
  *   { ok: false, message, login? }
  */
 export async function reopen(fetch, address) {
@@ -66,8 +66,38 @@ export async function reopen(fetch, address) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const reading = isObj(body.reading) ? body.reading : {};
     const name = `${(reading.run?.result_name || "export").replace(/[\\/:*?"<>|]+/g, "_")}.zip`;
-    return { ok: true, bytes, name, reading, state: parsed.state, notes: parsed.notes, page: stepPage(address) };
+    return { ok: true, bytes, name, reading, state: parsed.state, notes: parsed.notes, step: stepOf(body, stepPage(address)) };
   } catch (err) {
     return { ok: false, message: `Couldn't reach BDB (${err?.message || String(err)}).` };
   }
+}
+
+/**
+ * The run on BDB a reopened page belongs to: { page, draft, by, when }. `draft`, `shared_by` and
+ * `created` are in BDB's answer from December 2026; an answer without them reads as a shared run
+ * with no one and no time said, as before.
+ */
+export function stepOf(body, page) {
+  if (!page) return null;
+  const by = typeof body?.shared_by === "string" && body.shared_by.trim() ? body.shared_by.trim() : null;
+  const at = typeof body?.created === "string" ? new Date(body.created) : null;
+  return { page, draft: body?.draft === true, by, when: at && !Number.isNaN(at.getTime()) ? at.toISOString() : null };
+}
+
+/** A day in plain words, in the reader's time zone: "19 Dec 2026". */
+export function dayWords(iso, timeZone) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone }).format(d);
+}
+
+/** Who and when, as a phrase: "shared by Name, 19 Dec 2026", "saved 19 Dec 2026", or "" when neither is known. */
+export function stepWords(step, timeZone) {
+  if (!step) return "";
+  const day = step.when ? dayWords(step.when, timeZone) : null;
+  const verb = step.draft ? "saved" : "shared";
+  if (step.by && day) return `${verb} by ${step.by}, ${day}`;
+  if (step.by) return `${verb} by ${step.by}`;
+  if (day) return `${verb} ${day}`;
+  return "";
 }
