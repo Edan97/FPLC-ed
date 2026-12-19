@@ -72,20 +72,25 @@ function b64utf8(s) {
   return new TextDecoder("utf-8").decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-/** Find UNICORN result exports in a dropped zip: the zip itself, or zips nested inside it. */
+/**
+ * Find UNICORN result exports in a dropped zip: the zip itself, or zips nested inside it. Each
+ * carries its own bytes as exported (the dropped file's, or the inner zip's), for sending on
+ * unchanged.
+ */
 export async function findResults(bytes, name) {
   const zip = await JSZip.loadAsync(bytes);
   if (zip.file("Result.xml") && zip.file(/^Chrom\.\d+\.Xml$/).length) {
-    return [{ name: name.replace(/\.zip$/i, ""), zip }];
+    return [{ name: name.replace(/\.zip$/i, ""), zip, bytes: new Uint8Array(bytes) }];
   }
   const found = [];
   for (const entry of zip.file(/\.zip$/i)) {
     if (entry.name.startsWith("__MACOSX/")) continue;
     try {
-      const inner = await JSZip.loadAsync(await entry.async("uint8array"));
+      const raw = await entry.async("uint8array");
+      const inner = await JSZip.loadAsync(raw);
       if (inner.file("Result.xml")) {
         const base = entry.name.split("/").pop().replace(/\.zip$/i, "");
-        found.push({ name: base, zip: inner });
+        found.push({ name: base, zip: inner, bytes: raw });
       }
     } catch {
       // not a zip we can read; ignore

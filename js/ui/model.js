@@ -8,6 +8,7 @@ import { fractionAreas, isElutionFraction, keepElutionByDefault, pathLength } fr
 import { focusRange } from "../focus.js";
 import { newForm, loadRemembered, methodName, numberIn, saveRemembered } from "../notebook.js";
 import { storage } from "./dom.js";
+import { roleOf } from "../bdb/reading.js";
 
 export const DEFAULT_CURVES = ["UV 1_280", "Cond", "Conc B"];
 
@@ -17,7 +18,7 @@ export function initialState() {
     status: { text: "", error: false },
     found: [], runIndex: 0, fileName: "",
     run: null, curves: [], summary: null, end: 0,
-    form: null, ticks: {}, kept: {}, baseline: "phase", pathCm: 0.2, auto: null,
+    form: null, ticks: {}, kept: {}, roles: {}, baseline: "phase", pathCm: 0.2, auto: null,
     molecule: { mw: "", ext: "" }, // for the on-screen mass estimate only; never stored
     overview: { curves: [], preset: "whole", range: [0, 1] },
     focus: { curves: [], preset: "auto", range: [0, 1] },
@@ -26,6 +27,9 @@ export function initialState() {
     runView: "details",
     figures: { key: "", overview: null, focus: null },
     blockDirty: false,
+    target: null, // the protein the run was of, as the person picked or confirmed it: { id, name, how }
+    exportFile: null, // the export as dropped (for a zip of results, the inner one), for BDB
+    step: null, // the run on BDB this page belongs to: { page, draft }
   };
 }
 
@@ -44,7 +48,7 @@ export function stateForRun(s, run) {
     ...s,
     run, curves, summary, end, auto,
     form: newForm(run, loadRemembered(storage())),
-    ticks: {}, kept: {}, pathCm: pathLength(run).cm,
+    ticks: {}, kept: {}, roles: {}, target: null, pathCm: pathLength(run).cm,
     overview: { curves: shown, preset: "whole", range: [0, end] },
     focus: { curves: shown, preset: auto ? "auto" : "whole", range: focus },
     style: { ...s.style, title: run.info.Name || run.name },
@@ -83,17 +87,24 @@ export function tablesOf(s) {
 const areaRows = memo((run, summary, baseline, pathCm, mw, ext) =>
   fractionAreas(run, summary, { baseline, pathCm, molecule: { mw: numberIn(mw), ext: numberIn(ext) } }));
 
-const withKept = memo((rows, kept) => {
+const withKept = memo((rows, kept, roles) => {
   const byDefault = keepElutionByDefault(rows);
-  const list = rows.map((f, i) => ({ ...f, index: i, kept: i in kept ? kept[i] : byDefault && isElutionFraction(f) }));
+  const list = rows.map((f, i) => {
+    const row = { ...f, index: i, kept: i in kept ? kept[i] : byDefault && isElutionFraction(f) };
+    row.role = roleOf(row, roles[i]);
+    return row;
+  });
   list.keptByDefault = byDefault;
   return list;
 });
 
-/** The fraction rows with areas, each with its kept tick. The list carries keptByDefault. */
+/**
+ * The fraction rows with areas, each with its kept tick and, when kept, its role. The list
+ * carries keptByDefault.
+ */
 export function fractionsOf(s) {
   if (!s.run) return [];
-  return withKept(areaRows(s.run, s.summary, s.baseline, s.pathCm, s.molecule.mw, s.molecule.ext), s.kept);
+  return withKept(areaRows(s.run, s.summary, s.baseline, s.pathCm, s.molecule.mw, s.molecule.ext), s.kept, s.roles ?? {});
 }
 
 /** The phases a range can be set to: [{label, from, to}] (Method Settings and empty ones left out). */

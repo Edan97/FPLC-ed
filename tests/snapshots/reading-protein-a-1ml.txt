@@ -1,0 +1,582 @@
+{
+  "reader": {
+    "name": "FPLC-ed",
+    "version": "0.2.0",
+    "commit": null
+  },
+  "run": {
+    "result_name": "SYNTH run 001",
+    "batch_id": "{00000000-0000-4000-8000-00000000A001}",
+    "start": "2026-01-01T09:00:00.000",
+    "method_name": "1ml mAb selectSuRe ProteinA_CW_Elute",
+    "column": "HiTrap MabSelect SuRe, 1 ml (0.962 ml)",
+    "column_volume_ml": 0.962,
+    "system": "AKTA Pure",
+    "unicorn_version": "7.12.0.2623",
+    "kind": "protein A",
+    "kind_from": "the column name and the method name"
+  },
+  "phases": [
+    {
+      "name": "Method Settings",
+      "kind": "Method Settings",
+      "ran": true,
+      "start_ml": 0,
+      "end_ml": 0.000498432,
+      "in_notebook": true,
+      "programmed": [
+        [
+          "Column",
+          "HiTrap MabSelect SuRe, 1 ml (0.962 ml)"
+        ],
+        [
+          "Column volume",
+          "0.962 ml"
+        ],
+        [
+          "Method base unit",
+          "CV"
+        ],
+        [
+          "Flow rate unit",
+          "ml/min"
+        ],
+        [
+          "Pressure limit, pre-column",
+          "0.50 MPa"
+        ],
+        [
+          "Pressure limit, delta-column",
+          "0.30 MPa"
+        ],
+        [
+          "UV 1",
+          "280 nm"
+        ],
+        [
+          "UV 2",
+          "Off"
+        ],
+        [
+          "UV 3",
+          "214 nm"
+        ],
+        [
+          "UV averaging time",
+          "5.0 sec"
+        ],
+        [
+          "Injection valve",
+          "Manual load"
+        ],
+        [
+          "Column position",
+          "1, down flow"
+        ],
+        [
+          "pH valve",
+          "In-line, In-line"
+        ],
+        [
+          "Inlet A",
+          "A1"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Air sensor alarm, inlet A",
+          "Enabled"
+        ],
+        [
+          "Air sensor alarm, sample inlet",
+          "Disabled"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ]
+      ],
+      "ran_rows": []
+    },
+    {
+      "name": "Column Wash",
+      "kind": "Column Wash",
+      "ran": true,
+      "start_ml": 0.000498432,
+      "end_ml": 9.65567,
+      "in_notebook": true,
+      "programmed": [
+        [
+          "Inlet A",
+          "A1"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Gradient",
+          "0.0 %B, step"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ],
+        [
+          "When the last tube is filled",
+          "Pause"
+        ],
+        [
+          "Fractionation",
+          "45.0 ml each, 50 ml tubes, Next tube"
+        ],
+        [
+          "Wash length",
+          "10 CV"
+        ]
+      ],
+      "ran_rows": [
+        [
+          "Ran: volume",
+          "0.00–9.66 ml (9.66 ml, 10 CV)"
+        ],
+        [
+          "Ran: time",
+          "0.1–9.7 min"
+        ],
+        [
+          "Ran: A1",
+          "9.66 ml (10 CV)"
+        ],
+        [
+          "Ran: fractions",
+          "1.A.1 (1)"
+        ],
+        [
+          "Ran: note",
+          "Fractionation stopped at 9.65 ml (end of phase)"
+        ]
+      ]
+    },
+    {
+      "name": "Elution 1 pH 3.4",
+      "kind": "Elution",
+      "ran": true,
+      "start_ml": 9.65567,
+      "end_ml": 14.4951,
+      "in_notebook": true,
+      "programmed": [
+        [
+          "Inlet A",
+          "A1"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Gradient",
+          "100.0 %B, step"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ],
+        [
+          "When the last tube is filled",
+          "Pause"
+        ],
+        [
+          "Fractionation",
+          "1.0 ml each, 15 ml tubes, Next tube"
+        ],
+        [
+          "Isocratic length",
+          "5 CV"
+        ]
+      ],
+      "ran_rows": [
+        [
+          "Ran: volume",
+          "9.66–14.50 ml (4.84 ml, 5 CV)"
+        ],
+        [
+          "Ran: time",
+          "9.7–14.6 min"
+        ],
+        [
+          "Ran: B1",
+          "4.83 ml (5 CV)"
+        ],
+        [
+          "Ran: fractions",
+          "3.A.1 to 3.A.5 (5)"
+        ],
+        [
+          "Ran: note",
+          "Fractionation stopped at 14.49 ml (end of phase)"
+        ]
+      ]
+    },
+    {
+      "name": "MQW wash",
+      "kind": "Equilibration",
+      "ran": true,
+      "start_ml": 14.4951,
+      "end_ml": 19.8857,
+      "in_notebook": true,
+      "programmed": [
+        [
+          "Inlet A",
+          "A2"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ],
+        [
+          "Gradient",
+          "0.0 %B, step"
+        ],
+        [
+          "System wash",
+          "15 ml to Injection valve (W1)"
+        ],
+        [
+          "Equilibrate length",
+          "5 CV"
+        ]
+      ],
+      "ran_rows": [
+        [
+          "Ran: volume",
+          "14.50–19.89 ml (5.39 ml, 5.6 CV)"
+        ],
+        [
+          "Ran: time",
+          "14.6–20.0 min"
+        ],
+        [
+          "Ran: A2",
+          "5.38 ml (5.6 CV)"
+        ]
+      ]
+    },
+    {
+      "name": "Column CIP",
+      "kind": "Column CIP",
+      "ran": true,
+      "start_ml": 19.8857,
+      "end_ml": 22.7826,
+      "in_notebook": true,
+      "programmed": [
+        [
+          "pH valve",
+          "Off-line, In-line"
+        ],
+        [
+          "Inlet A",
+          "A3"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Column position",
+          "1, down flow"
+        ],
+        [
+          "Outlet valve",
+          "Waste"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ],
+        [
+          "Gradient",
+          "0.0 %B, step"
+        ],
+        [
+          "System wash",
+          "15 ml to Injection valve (W1)"
+        ],
+        [
+          "Column maintenance step length",
+          "3 CV"
+        ],
+        [
+          "pH valve",
+          "In-line, In-line"
+        ]
+      ],
+      "ran_rows": [
+        [
+          "Ran: volume",
+          "19.89–22.78 ml (2.90 ml, 3 CV)"
+        ],
+        [
+          "Ran: time",
+          "20.0–22.9 min"
+        ],
+        [
+          "Ran: A3",
+          "2.89 ml (3 CV)"
+        ]
+      ]
+    },
+    {
+      "name": "Equilibration",
+      "kind": "Equilibration",
+      "ran": true,
+      "start_ml": 22.7826,
+      "end_ml": 32.4152,
+      "in_notebook": false,
+      "programmed": [
+        [
+          "Inlet A",
+          "A1"
+        ],
+        [
+          "Inlet B",
+          "B1"
+        ],
+        [
+          "Flow rate",
+          "1.000 ml/min"
+        ],
+        [
+          "Gradient",
+          "0.0 %B, step"
+        ],
+        [
+          "System wash",
+          "15 ml to Injection valve (W1)"
+        ],
+        [
+          "Equilibrate length",
+          "10 CV"
+        ]
+      ],
+      "ran_rows": [
+        [
+          "Ran: volume",
+          "22.78–32.42 ml (9.63 ml, 10 CV)"
+        ],
+        [
+          "Ran: time",
+          "22.9–32.6 min"
+        ],
+        [
+          "Ran: A1",
+          "9.63 ml (10 CV)"
+        ]
+      ]
+    }
+  ],
+  "inlets": [
+    {
+      "inlet": "A1",
+      "buffer": null,
+      "volume_ml": 19.2878,
+      "system_wash": true
+    },
+    {
+      "inlet": "A2",
+      "buffer": null,
+      "volume_ml": 5.37734,
+      "system_wash": true
+    },
+    {
+      "inlet": "A3",
+      "buffer": null,
+      "volume_ml": 2.89376,
+      "system_wash": true
+    },
+    {
+      "inlet": "B1",
+      "buffer": null,
+      "volume_ml": 4.83277,
+      "system_wash": true
+    }
+  ],
+  "uv_channels": [
+    {
+      "channel": 1,
+      "nm": 280
+    },
+    {
+      "channel": 3,
+      "nm": 214
+    }
+  ],
+  "path_cm": 0.2,
+  "path_from": "export",
+  "baseline_mode": "phase",
+  "fractions": [
+    {
+      "name": "1.A.1",
+      "phase": "Column Wash",
+      "start_ml": 0.0372464,
+      "end_ml": 9.654,
+      "volume_ml": 9.61675,
+      "kept": false,
+      "role": null,
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 580.774,
+          "area": -4727.58,
+          "max": 600.5,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 1741.32,
+          "area": -14182.7,
+          "max": 1800.5,
+          "saturated": false
+        }
+      ]
+    },
+    {
+      "name": "3.A.1",
+      "phase": "Elution 1 pH 3.4",
+      "start_ml": 9.68902,
+      "end_ml": 10.6889,
+      "volume_ml": 0.999887,
+      "kept": true,
+      "role": "product",
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 0.5,
+          "area": 0,
+          "max": 0.5,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 0.5,
+          "area": 0,
+          "max": 0.5,
+          "saturated": false
+        }
+      ]
+    },
+    {
+      "name": "3.A.2",
+      "phase": "Elution 1 pH 3.4",
+      "start_ml": 10.6889,
+      "end_ml": 11.6904,
+      "volume_ml": 1.00149,
+      "kept": true,
+      "role": "product",
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 0.5,
+          "area": 0.0474955,
+          "max": 0.894,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 0.5,
+          "area": 0.142587,
+          "max": 1.635,
+          "saturated": false
+        }
+      ]
+    },
+    {
+      "name": "3.A.3",
+      "phase": "Elution 1 pH 3.4",
+      "start_ml": 11.6904,
+      "end_ml": 12.6903,
+      "volume_ml": 0.99991,
+      "kept": true,
+      "role": "product",
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 0.5,
+          "area": 28.8395,
+          "max": 130.292,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 0.5,
+          "area": 86.5266,
+          "max": 380.421,
+          "saturated": false
+        }
+      ]
+    },
+    {
+      "name": "3.A.4",
+      "phase": "Elution 1 pH 3.4",
+      "start_ml": 12.6903,
+      "end_ml": 13.6902,
+      "volume_ml": 0.99988,
+      "kept": true,
+      "role": "product",
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 0.5,
+          "area": 477.54,
+          "max": 769.468,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 0.5,
+          "area": 1432.62,
+          "max": 2304.56,
+          "saturated": false
+        }
+      ]
+    },
+    {
+      "name": "3.A.5",
+      "phase": "Elution 1 pH 3.4",
+      "start_ml": 13.6902,
+      "end_ml": 14.4934,
+      "volume_ml": 0.80323,
+      "kept": true,
+      "role": "product",
+      "saturated": false,
+      "waves": [
+        {
+          "nm": 280,
+          "baseline": 0.5,
+          "area": 607.854,
+          "max": 783.658,
+          "saturated": false
+        },
+        {
+          "nm": 214,
+          "baseline": 0.5,
+          "area": 1823.55,
+          "max": 2349.97,
+          "saturated": false
+        }
+      ]
+    }
+  ],
+  "notebook": "1. Purification Run\n\nResult: SYNTH run 001\n\nMethod: 1ml mAb selectSuRe ProteinA_CW_Elute\n\nColumn: HiTrap MabSelect SuRe, 1 ml (0.962 ml)\n\nSystem: AKTA Pure\n\nStarted: 2026-01-01 09:00\n\nFolder: /DefaultHome/RESULTS/User\n\nUNICORN version: 7.12.0.2623\n\n2. Purification Method\n\nInlets used\n\nInlet\tBuffer\tUsed\nA1\t\t19.29 ml + system wash\nA2\t\t5.38 ml + system wash\nA3\t\t2.89 ml + system wash\nB1\t\t4.83 ml + system wash\n\nSummary of the phases\n\nMethod phase\tColumn position\tVolume (CV)\tFlow rate (mL/min)\tInlet/Buffer\tOutlet/Destination\n1. Column Wash\t1\t10\t1\tA1\tFraction collector\n2. Elution 1 pH 3.4\t1\t5\t1\tB1\tFraction collector\n3. MQW wash\t1\t5\t1\tA2\tWaste\n4. Column CIP\t1\t3\t1\tA3\tWaste\n\nMethod Settings\n\nSetting\tValue\nColumn\tHiTrap MabSelect SuRe, 1 ml (0.962 ml)\nColumn volume\t0.962 ml\nMethod base unit\tCV\nFlow rate unit\tml/min\nPressure limit, pre-column\t0.50 MPa\nPressure limit, delta-column\t0.30 MPa\nUV 1\t280 nm\nUV 2\tOff\nUV 3\t214 nm\nUV averaging time\t5.0 sec\nInjection valve\tManual load\nColumn position\t1, down flow\npH valve\tIn-line, In-line\nInlet A\tA1\nInlet B\tB1\nAir sensor alarm, inlet A\tEnabled\nAir sensor alarm, sample inlet\tDisabled\nFlow rate\t1.000 ml/min\n\nColumn Wash\n\nSetting\tValue\nInlet A\tA1\nInlet B\tB1\nGradient\t0.0 %B, step\nFlow rate\t1.000 ml/min\nWhen the last tube is filled\tPause\nFractionation\t45.0 ml each, 50 ml tubes, Next tube\nWash length\t10 CV\nRan: volume\t0.00–9.66 ml (9.66 ml, 10 CV)\nRan: time\t0.1–9.7 min\nRan: A1\t9.66 ml (10 CV)\nRan: fractions\t1.A.1 (1)\nRan: note\tFractionation stopped at 9.65 ml (end of phase)\n\nElution 1 pH 3.4\n\nSetting\tValue\nInlet A\tA1\nInlet B\tB1\nGradient\t100.0 %B, step\nFlow rate\t1.000 ml/min\nWhen the last tube is filled\tPause\nFractionation\t1.0 ml each, 15 ml tubes, Next tube\nIsocratic length\t5 CV\nRan: volume\t9.66–14.50 ml (4.84 ml, 5 CV)\nRan: time\t9.7–14.6 min\nRan: B1\t4.83 ml (5 CV)\nRan: fractions\t3.A.1 to 3.A.5 (5)\nRan: note\tFractionation stopped at 14.49 ml (end of phase)\n\nMQW wash\n\nSetting\tValue\nInlet A\tA2\nInlet B\tB1\nFlow rate\t1.000 ml/min\nGradient\t0.0 %B, step\nSystem wash\t15 ml to Injection valve (W1)\nEquilibrate length\t5 CV\nRan: volume\t14.50–19.89 ml (5.39 ml, 5.6 CV)\nRan: time\t14.6–20.0 min\nRan: A2\t5.38 ml (5.6 CV)\n\nColumn CIP\n\nSetting\tValue\npH valve\tOff-line, In-line\nInlet A\tA3\nInlet B\tB1\nColumn position\t1, down flow\nOutlet valve\tWaste\nFlow rate\t1.000 ml/min\nGradient\t0.0 %B, step\nSystem wash\t15 ml to Injection valve (W1)\nColumn maintenance step length\t3 CV\npH valve\tIn-line, In-line\nRan: volume\t19.89–22.78 ml (2.90 ml, 3 CV)\nRan: time\t20.0–22.9 min\nRan: A3\t2.89 ml (3 CV)\n\n3. Results\n\nA. Purification chromatogram\n\n[Chromatogram of the whole run: not available]\n\nFractions kept\n\nFraction\tPhase\tVolume (ml)\tSize (ml)\tIntake\tMax A280 (mAU)\tA280 area (mAU·ml)\tA214 area (mAU·ml)\n3.A.1\tElution 1 pH 3.4\t9.69–10.69\t1.00\tB1\t1\t0\t0\n3.A.2\tElution 1 pH 3.4\t10.69–11.69\t1.00\tB1\t1\t0\t0\n3.A.3\tElution 1 pH 3.4\t11.69–12.69\t1.00\tB1\t130\t29\t87\n3.A.4\tElution 1 pH 3.4\t12.69–13.69\t1.00\tB1\t769\t478\t1433\n3.A.5\tElution 1 pH 3.4\t13.69–14.49\t0.80\tB1\t784\t608\t1824\n\nB. Elution profile (zoomed in view)\n\n[Chromatogram zoomed on the elution: not available]\n\n4. Handling after purification\n\nFractions 3.A.1, 3.A.2, 3.A.3, 3.A.4, 3.A.5 were combined (4.8 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into … on a … column.\n"
+}
