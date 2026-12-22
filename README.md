@@ -37,6 +37,8 @@ header row stays at the top of the column while the table is read.
 Publicly available FPLC data processor. Drop in a Cytiva UNICORN result export (`.zip`) and get a
 chromatogram PNG and tidy CSVs. Everything runs in your browser and files are never uploaded.
 
+A Tour button in the top bar walks through the page for one run, on the person's own run or a made-up example; its words and how it is built are in [docs/tour.md](docs/tour.md).
+
 **Use it:** https://edan97.github.io/FPLC-ed/
 
 ## What you get

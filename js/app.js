@@ -13,6 +13,7 @@ import { mountFractions } from "./ui/fractions-section.js";
 import { mountNotebook } from "./ui/notebook-section.js";
 import { mountDownloads } from "./ui/downloads.js";
 import { mountBdb } from "./ui/bdb-section.js";
+import { mountTour } from "./ui/tour.js";
 
 const store = createStore(initialState());
 const setStatus = (text, error = false) => store.set({ status: { text, error } });
@@ -108,3 +109,5 @@ const render = (s, before) => {
 };
 store.subscribe(render);
 render(store.get(), null);
+// after the page is drawn: the tour looks at what the parts have put on the page
+mountTour(store);
