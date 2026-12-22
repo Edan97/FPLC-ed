@@ -15,7 +15,10 @@ const reading = (name) => {
   return defaultReading(run, document);
 };
 // numbers to 6 significant figures, so the snapshot does not hang on the last bit of a float
-const stable = (r) => JSON.stringify(r, (k, v) => (typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(6)) : v), 2);
+// The curves' values are long: the snapshot keeps each channel's count and its first and last few
+// (tests/bdb-curves.test.mjs checks the rest).
+const brief = (r) => (r.curves ? { ...r, curves: { ...r.curves, channels: r.curves.channels.map((c) => ({ ...c, values: { count: c.values.length, first: c.values.slice(0, 3), last: c.values.slice(-3) } })) } } : r);
+const stable = (r) => JSON.stringify(brief(r), (k, v) => (typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(6)) : v), 2);
 
 for (const name of ["protein-a-1ml", "desalt-001"]) {
   test(`the default reading of ${name} matches its snapshot`, () => {

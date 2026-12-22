@@ -1,7 +1,7 @@
 {
   "reader": {
     "name": "FPLC-ed",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "commit": null
   },
   "run": {
@@ -358,5 +358,52 @@
       ]
     }
   ],
-  "notebook": "1. Purification Run\n\nResult: SYNTH run 001\n\nMethod: DesaltingHiPrep_BufferEx\n\nColumn: HiPrep 26/10 Desalting (53.093 ml)\n\nSystem: AKTA Pure\n\nStarted: 2026-01-01 09:00\n\nFolder: /DefaultHome/RESULTS/User\n\nUNICORN version: 7.12.0.2623\n\n2. Purification Method\n\nInlets used\n\nInlet\tBuffer\tUsed\nA1\t\t96.19 ml + system wash\nB1\t\tsystem wash only\nS4\t\t11.11 ml injected + 1.07 ml prime\n\nSummary of the phases\n\nMethod phase\tColumn position\tVolume (CV)\tFlow rate (mL/min)\tInlet/Buffer\tOutlet/Destination\n1. Sample Application\t2\tmax sample 12 ml\t10\tA1 + S4\tWaste\n2. Elution\t2\t1.5\t10\tA1\tFraction collector\n\nMethod Settings\n\nSetting\tValue\nColumn\tHiPrep 26/10 Desalting (53.093 ml)\nColumn volume\t53.093 ml\nMethod base unit\tCV\nFlow rate unit\tml/min\nPressure limit, pre-column\t0.50 MPa\nPressure limit, delta-column\t0.15 MPa\nUV 1\t280 nm\nUV 2\tOff\nUV 3\t214 nm\nUV averaging time\t5.0 sec\nInjection valve\tManual load\nColumn position\t2, down flow\npH valve\tIn-line, In-line\nInlet A\tA1\nInlet B\tB1\nAir sensor alarm, inlet A\tEnabled\nAir sensor alarm, sample inlet\tDisabled\nFlow rate\t10.000 ml/min\n\nSample Application\n\nSetting\tValue\nSample pump wash\tBuffer\nInjection valve\tSample pump waste\nSample flow rate\t10.000 ml/min\nPrime sample flow path length\t1 ml\nAir sensor alarm, sample inlet\tDisabled\nInjection valve\tDirect inject\nHold until\tAir sample inlet Equals Air\nInjection valve\tManual load\nFlow rate\t10.000 ml/min\nRan: volume\t16.18–28.53 ml (12.35 ml, 0.2 CV)\nRan: time\t1.9–3.5 min\nRan: A1\t0.17 ml (0 CV)\nRan: S4\t12.18 ml (0.2 CV), of which 1.07 ml primed to waste\nRan: note\tInject all sample: hold until air at sample inlet, max 12.00 ml; air detected at 28.45 ml\nRan: note\tNo fractionation\n\nElution\n\nSetting\tValue\nInlet A\tA1\nInlet B\tB1\nGradient\t0.0 %B, step\nFlow rate\t10.000 ml/min\nWhen the last tube is filled\tPause\nPeak detection\tUV1 (U9-M), Level mode, start level 5.00 mAU, end level 5.00 mAU, minimum peak width 0.80 min\nPeak fractionation\t50 ml tubes, up to 45.0 ml per tube, Next tube\nIsocratic length\t1.5 CV\nRan: volume\t28.53–108.37 ml (79.84 ml, 1.5 CV)\nRan: time\t3.5–11.8 min\nRan: A1\t79.84 ml (1.5 CV)\nRan: fractions\t1.A.1 (1)\nRan: note\tPeak collected 32.83–44.54 ml\nRan: note\tPeak fractionation stopped at 108.34 ml (end of phase)\n\n3. Results\n\nA. Purification chromatogram\n\n[Chromatogram of the whole run: not available]\n\nFractions kept\n\nFraction\tPhase\tVolume (ml)\tSize (ml)\tIntake\tMax A280 (mAU)\tA280 area (mAU·ml)\tA214 area (mAU·ml)\n1.A.1\tElution\t32.85–44.55\t11.70\tA1\t601\t3619\t10858\n\nB. Elution profile (zoomed in view)\n\n[Chromatogram zoomed on the elution: not available]\n\n4. Desalting\n\nFractions 1.A.1 were combined (11.7 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into … on a HiPrep 26/10 Desalting column.\n"
+  "notebook": "1. Purification Run\n\nResult: SYNTH run 001\n\nMethod: DesaltingHiPrep_BufferEx\n\nColumn: HiPrep 26/10 Desalting (53.093 ml)\n\nSystem: AKTA Pure\n\nStarted: 2026-01-01 09:00\n\nFolder: /DefaultHome/RESULTS/User\n\nUNICORN version: 7.12.0.2623\n\n2. Purification Method\n\nInlets used\n\nInlet\tBuffer\tUsed\nA1\t\t96.19 ml + system wash\nB1\t\tsystem wash only\nS4\t\t11.11 ml injected + 1.07 ml prime\n\nSummary of the phases\n\nMethod phase\tColumn position\tVolume (CV)\tFlow rate (mL/min)\tInlet/Buffer\tOutlet/Destination\n1. Sample Application\t2\tmax sample 12 ml\t10\tA1 + S4\tWaste\n2. Elution\t2\t1.5\t10\tA1\tFraction collector\n\nMethod Settings\n\nSetting\tValue\nColumn\tHiPrep 26/10 Desalting (53.093 ml)\nColumn volume\t53.093 ml\nMethod base unit\tCV\nFlow rate unit\tml/min\nPressure limit, pre-column\t0.50 MPa\nPressure limit, delta-column\t0.15 MPa\nUV 1\t280 nm\nUV 2\tOff\nUV 3\t214 nm\nUV averaging time\t5.0 sec\nInjection valve\tManual load\nColumn position\t2, down flow\npH valve\tIn-line, In-line\nInlet A\tA1\nInlet B\tB1\nAir sensor alarm, inlet A\tEnabled\nAir sensor alarm, sample inlet\tDisabled\nFlow rate\t10.000 ml/min\n\nSample Application\n\nSetting\tValue\nSample pump wash\tBuffer\nInjection valve\tSample pump waste\nSample flow rate\t10.000 ml/min\nPrime sample flow path length\t1 ml\nAir sensor alarm, sample inlet\tDisabled\nInjection valve\tDirect inject\nHold until\tAir sample inlet Equals Air\nInjection valve\tManual load\nFlow rate\t10.000 ml/min\nRan: volume\t16.18–28.53 ml (12.35 ml, 0.2 CV)\nRan: time\t1.9–3.5 min\nRan: A1\t0.17 ml (0 CV)\nRan: S4\t12.18 ml (0.2 CV), of which 1.07 ml primed to waste\nRan: note\tInject all sample: hold until air at sample inlet, max 12.00 ml; air detected at 28.45 ml\nRan: note\tNo fractionation\n\nElution\n\nSetting\tValue\nInlet A\tA1\nInlet B\tB1\nGradient\t0.0 %B, step\nFlow rate\t10.000 ml/min\nWhen the last tube is filled\tPause\nPeak detection\tUV1 (U9-M), Level mode, start level 5.00 mAU, end level 5.00 mAU, minimum peak width 0.80 min\nPeak fractionation\t50 ml tubes, up to 45.0 ml per tube, Next tube\nIsocratic length\t1.5 CV\nRan: volume\t28.53–108.37 ml (79.84 ml, 1.5 CV)\nRan: time\t3.5–11.8 min\nRan: A1\t79.84 ml (1.5 CV)\nRan: fractions\t1.A.1 (1)\nRan: note\tPeak collected 32.83–44.54 ml\nRan: note\tPeak fractionation stopped at 108.34 ml (end of phase)\n\n3. Results\n\nA. Purification chromatogram\n\n[Chromatogram of the whole run: not available]\n\nFractions kept\n\nFraction\tPhase\tVolume (ml)\tSize (ml)\tIntake\tMax A280 (mAU)\tA280 area (mAU·ml)\tA214 area (mAU·ml)\n1.A.1\tElution\t32.85–44.55\t11.70\tA1\t601\t3619\t10858\n\nB. Elution profile (zoomed in view)\n\n[Chromatogram zoomed on the elution: not available]\n\n4. Desalting\n\nFractions 1.A.1 were combined (11.7 mL), neutralised with 4.5% v/v Tris-HCl pH 8.8 and filtered (0.22 µm). Other elution fractions were discarded. The pool was desalted into … on a HiPrep 26/10 Desalting column.\n",
+  "curves": {
+    "axis": {
+      "unit": "ml",
+      "start": 0,
+      "step": 0.0270988,
+      "count": 4000
+    },
+    "column_volume_ml": 53.093,
+    "channels": [
+      {
+        "kind": "uv",
+        "nm": 214,
+        "unit": "mAU",
+        "values": {
+          "count": 4000,
+          "first": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "last": [
+            0.5,
+            null,
+            null
+          ]
+        }
+      },
+      {
+        "kind": "uv",
+        "nm": 280,
+        "unit": "mAU",
+        "values": {
+          "count": 4000,
+          "first": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "last": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    ]
+  }
 }

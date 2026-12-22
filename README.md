@@ -20,6 +20,7 @@ BDB. When BDB answers at the site root above the page (it is asked once a run is
 Notebook panel offer Share to BDB and Save to account (a draft only you see), as gel-ed does. Each sends the export
 as dropped (for a zip of results, the inner result's bytes), the reading (`js/bdb/reading.js`: the run, phases,
 inlets, UV channels, path length, baseline, every fraction with its areas, kept and role, the notebook block),
+the chromatogram as vectors on one shared volume axis (`curves` in the reading; [docs/curves.md](docs/curves.md)),
 the state to reopen from (`js/bdb/state.js`), both figures as PNGs at copy size, the kept fractions with their
 roles, and the target protein if you picked or confirmed one. A kept fraction has a role in the Fractions table
 (product, flow-through, other; an elution fraction starts as product, a wash or load fraction as flow-through).

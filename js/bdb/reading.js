@@ -8,6 +8,7 @@ import { uvChannels, pathLength, isElutionFraction, fractionAreas, keepElutionBy
 import { runKind, newForm, methodName, assembleModel, buildBlock, blockText } from "../notebook.js";
 import { phaseSummary } from "../summary.js";
 import { methodTables } from "../method.js";
+import { buildCurves } from "./curves.js";
 
 /** The roles a kept fraction can have, as BDB names them. */
 export const ROLES = ["product", "flow_through", "other"];
@@ -51,8 +52,10 @@ const rows = (list) => (list ?? []).map(([k, v]) => [String(k), String(v)]);
  *   baseline   the baseline mode for the areas
  *   pathCm     the UV path length the areas were read at
  *   notebook   the notebook block as text (blockText)
+ *   curves     the `curves` member (buildCurves(result).curves), or null to send none; left out of
+ *              the reading when null
  */
-export function buildReading({ result, summary, tables, fractions, form, baseline, pathCm, notebook }) {
+export function buildReading({ result, summary, tables, fractions, form, baseline, pathCm, notebook, curves = null }) {
   const info = result.info ?? {};
   const kind = runKind(result);
   const path = pathLength(result);
@@ -102,6 +105,7 @@ export function buildReading({ result, summary, tables, fractions, form, baselin
       waves: f.waves.map((w) => ({ nm: w.nm, baseline: num(w.baseline), area: num(w.area), max: num(w.max), saturated: !!w.saturated })),
     })),
     notebook: notebook ?? "",
+    ...(curves ? { curves } : {}),
   };
 }
 
@@ -132,5 +136,5 @@ export function defaultReading(result, doc) {
   });
   const model = assembleModel({ result, summary, tables, form, fractions, figures: {} });
   const notebook = blockText(buildBlock(doc, model));
-  return buildReading({ result, summary, tables, fractions, form, baseline, pathCm, notebook });
+  return buildReading({ result, summary, tables, fractions, form, baseline, pathCm, notebook, curves: buildCurves(result).curves });
 }

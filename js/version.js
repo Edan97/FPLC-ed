@@ -2,7 +2,7 @@
 // the served commit: bump VERSION with any change to what is read or sent, and a deploy that
 // can write the commit may replace COMMIT's null with it.
 export const NAME = "FPLC-ed";
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 export const COMMIT = null;
 
 /** The reader, as BDB stores it with each reading and FPLC-ed with each state. */

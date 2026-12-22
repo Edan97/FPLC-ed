@@ -136,7 +136,14 @@ export async function sendShare(fetch, root, form, { token, back, origin }) {
       if (isObj(body) && typeof body.login === "string") return { kind: "login", login: loginUrl(body.login, back, origin) };
       return { kind: "error", message: "BDB refused the request (403). Sign in to BDB again, then try once more." };
     }
-    if (!res.ok) return { kind: "error", message: messageOf(body, res.status) };
+    if (!res.ok) {
+      const said = messageOf(body, res.status);
+      // an older BDB that does not take the chromatogram vectors: say so, never retry without them
+      if (/curves/i.test(JSON.stringify(body ?? "")) && String(form.get?.("reading") ?? "").includes('"curves":')) {
+        return { kind: "error", message: `BDB did not accept the chromatogram vectors this FPLC-ed sends (this BDB may be older than FPLC-ed). Nothing was kept. BDB said: ${said}` };
+      }
+      return { kind: "error", message: said };
+    }
     const reply = readReply(body);
     if (!reply) {
       return { kind: "error", message: "BDB's answer was not what FPLC-ed expects, so it is not known whether the run was kept." };

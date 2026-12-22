@@ -4,6 +4,7 @@
 // a run is loaded; when nothing answers as BDB does, the actions and the box stay hidden and the
 // Notebook panel says so in one line. Text from BDB and from the person is inserted as text.
 import { buildReading, keptField } from "../bdb/reading.js";
+import { curvesToSend } from "../bdb/curves.js";
 import { exportState, applyState } from "../bdb/state.js";
 import {
   bdbRoot, probe, csrfToken, loginUrl, shareForm, sendShare, runKey, rememberStep, rememberedStep,
@@ -144,9 +145,10 @@ export function mountBdb(store, { onStatus, openBytes }) {
       if (!csrfToken(document.cookie)) await ask();
       const tables = tablesOf(s);
       const fractions = fractionsOf(s);
+      const { curves, notes: curveNotes } = curvesToSend(s);
       const reading = buildReading({
         result: s.run, summary: s.summary, tables, fractions, form: s.form,
-        baseline: s.baseline, pathCm: s.pathCm, notebook: notebookText(s, tables, fractions),
+        baseline: s.baseline, pathCm: s.pathCm, notebook: notebookText(s, tables, fractions), curves,
       });
       const [overview, elution] = await Promise.all(["overview", "focus"].map((w) => pngOf(figureCanvas(s, w, 1))));
       const form = shareForm({
@@ -159,7 +161,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
         rememberStep(storage(), runKey(reading), step);
         store.set({ step });
         onStatus(draft ? "Saved to your account." : "Shared to BDB.");
-        done({ kind: "sent", draft, reply: result.reply }, from);
+        done({ kind: "sent", draft, reply: result.reply, notes: curveNotes }, from);
       } else {
         if (result.kind === "login") {
           conn = { ...(conn ?? { bdb: true }), user: null, login: result.login };
@@ -188,7 +190,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
     if (o.kind === "sent") {
       return [
         h("p", {}, `${o.draft ? "Saved to your account." : "Shared to BDB."} `, h("a", { href: o.reply.purification }, "Open the run in BDB")),
-        o.reply.told.length ? h("ul", {}, o.reply.told.map((line) => h("li", {}, line))) : null,
+        o.reply.told.length || o.notes?.length ? h("ul", {}, [...o.reply.told, ...(o.notes ?? [])].map((line) => h("li", {}, line))) : null,
       ].filter(Boolean);
     }
     if (o.kind === "login") {
