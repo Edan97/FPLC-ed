@@ -54,7 +54,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
 
   function guessTarget() {
     const s = store.get();
-    if (!s.run || s.target) return;
+    if (!s.run || s.target || s.example) return;
     guessed = true;
     box.guessFor(s.run.info.Name || s.run.name);
   }
@@ -130,7 +130,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
 
   async function send(draft, from) {
     const s = store.get();
-    if (busy || !s.run) return;
+    if (busy || !s.run || s.example) return; // the tour's example run is never sent
     if (conn?.login) {
       window.open(conn.login, "_blank", "noopener");
       return done({ kind: "login", login: conn.login }, from);
@@ -210,7 +210,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
   }
 
   function renderBusy() {
-    for (const id of ["bdb-share", "bdb-save", "bdb-share-top", "bdb-save-top"]) $(id).disabled = busy || !store.get().run;
+    for (const id of ["bdb-share", "bdb-save", "bdb-share-top", "bdb-save-top"]) $(id).disabled = busy || !store.get().run || store.get().example;
   }
 
   $("bdb-share").addEventListener("click", () => send(false, "card"));
@@ -228,16 +228,20 @@ export function mountBdb(store, { onStatus, openBytes }) {
   function renderConn() {
     const s = store.get();
     const present = !!conn?.bdb;
-    $("bdb-top").hidden = !(present && s.run);
+    $("bdb-top").hidden = !(present && s.run && !s.example);
     $("bdb-actions").hidden = !present;
     $("bdb-absent").hidden = present || conn === null;
-    $("target-group").hidden = !(present && s.run);
+    $("target-group").hidden = !(present && s.run && !s.example);
     renderBusy();
   }
 
   function renderStep(s) {
     const st = s.step;
     const el = $("bdb-step");
+    if (s.example) {
+      el.replaceChildren("This is the tour's example run. It cannot be shared or saved, and goes when the tour ends.");
+      return;
+    }
     if (!st) {
       el.replaceChildren();
       return;
@@ -287,13 +291,14 @@ export function mountBdb(store, { onStatus, openBytes }) {
         box.clear();
         // a run shared from this browser before: say so beside the buttons
         const key = runKey({ run: { batch_id: s.run.info.BatchId ?? null, result_name: s.run.info.Name || s.run.name } });
-        const known = rememberedStep(storage(), key);
+        const known = s.example ? null : rememberedStep(storage(), key);
         if (known && !s.step) store.set({ step: known });
         if (conn?.user) guessTarget();
       }
       renderConn();
     }
-    if (changed(s, before, "step")) renderStep(s);
+    if (changed(s, before, "example")) renderConn();
+    if (changed(s, before, "step", "example")) renderStep(s);
     if (changed(s, before, "target") && s.target?.how === "saved" && box.get().chosen?.id !== s.target.id) box.restore(s.target);
   };
 }

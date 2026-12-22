@@ -30,6 +30,7 @@ export function initialState() {
     target: null, // the protein the run was of, as the person picked or confirmed it: { id, name, how }
     exportFile: null, // the export as dropped (for a zip of results, the inner one), for BDB
     step: null, // the run on BDB this page belongs to: { page, draft }
+    example: false, // the run is the guided tour's made-up one: never saved, never shared
   };
 }
 
