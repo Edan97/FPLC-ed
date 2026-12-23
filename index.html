@@ -32,6 +32,7 @@
         <p class="hint">A zip of several result zips also works; you pick the run.</p>
       </div>
     </div>
+    <button type="button" class="btn quiet" id="compare-button" aria-pressed="false" title="Overlay the chromatograms of runs held in BDB." hidden>Compare</button>
     <div class="menu" id="tour-menu">
       <button type="button" class="btn quiet" id="tour-button">Tour</button>
     </div>
@@ -41,6 +42,54 @@
       <div class="popover bdb-notice" id="eln-notice" role="status" hidden></div>
     </div>
   </header>
+  <div class="bench compare" id="compare" hidden>
+    <aside class="panel" aria-labelledby="cmp-title">
+      <div class="panel-head"><h2 id="cmp-title">Compare</h2></div>
+      <div class="panel-body">
+        <p class="status" id="cmp-status" role="status"></p>
+        <div id="cmp-signin" hidden></div>
+        <div id="cmp-controls">
+          <div class="group">
+            <h3><label for="cmp-search">Runs</label></h3>
+            <div class="combo">
+              <input id="cmp-search" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                aria-expanded="false" aria-controls="cmp-list" placeholder="Result name, project, culture, lot or alias">
+              <ul class="combo-list" id="cmp-list" role="listbox" aria-label="Runs in BDB" hidden></ul>
+            </div>
+            <p class="hint" id="cmp-cap" role="status"></p>
+            <ul class="cmp-runs" id="cmp-runs"></ul>
+          </div>
+          <div class="group">
+            <h3>Curves</h3>
+            <label class="check"><input type="checkbox" id="cmp-cond"> Conductivity on a second axis</label>
+          </div>
+          <div class="group">
+            <h3><label for="cmp-align">Align at</label></h3>
+            <select id="cmp-align" style="width:100%"></select>
+            <p class="hint" id="cmp-align-note"></p>
+          </div>
+          <div class="group">
+            <h3>Volume range</h3>
+            <div class="pair"><label>From <input id="cmp-from" type="number" step="any" inputmode="decimal"></label>
+              <label>to <input id="cmp-to" type="number" step="any" inputmode="decimal"></label> ml</div>
+            <button type="button" class="btn" id="cmp-reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main class="bench-main">
+      <section class="part figure-part" aria-labelledby="cmp-h">
+        <div class="part-bar">
+          <h2 id="cmp-h">Overlay</h2>
+          <span class="part-note" id="cmp-note"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="cmp-svg" disabled>Download SVG</button>
+          <button type="button" class="btn" id="cmp-png" disabled>Download PNG</button>
+        </div>
+        <div class="figure-box"><canvas class="chart" id="cmp-canvas" aria-label="Overlaid chromatograms"></canvas></div>
+      </section>
+    </main>
+  </div>
   <p class="narrow-notice">FPLC-ed needs a window at least 672 px wide.</p>
 
   <div class="bench">

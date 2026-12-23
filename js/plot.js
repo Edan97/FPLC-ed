@@ -35,7 +35,11 @@ const BY_TYPE = {
   Temperature: SLOT.green,
 };
 
+/** The eight slots in order: what a comparison gives its runs, one each. */
+export const RUN_COLOURS = Object.values(SLOT);
+
 export function curveColor(c) {
+  if (c.color) return c.color; // a curve that brings its own (a run in a comparison)
   if (BY_NAME[c.name]) return BY_NAME[c.name];
   if (c.derivedFrom != null) return SLOT.green;
   if (BY_TYPE[c.dataType]) return BY_TYPE[c.dataType];
@@ -87,16 +91,20 @@ export function nearestIndex(volume, x) {
   return x - volume[i - 1] <= volume[i] - x ? i - 1 : i;
 }
 
-/** Data range in [xmin, xmax], padded; headroom is the fraction of the panel kept clear on top. */
-function yRange(c, xmin, xmax, headroom) {
-  const a = lowerBound(c.volume, xmin);
-  const b = lowerBound(c.volume, xmax + 1e-9);
+/** Data range of one curve, or of several sharing an axis, in [xmin, xmax], padded; headroom is the
+ *  fraction of the panel kept clear on top. */
+function yRange(curves, xmin, xmax, headroom) {
   let lo = Infinity;
   let hi = -Infinity;
-  for (let i = a; i < b; i++) {
-    const v = c.amplitude[i];
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
+  for (const c of [].concat(curves)) {
+    const a = lowerBound(c.volume, xmin);
+    const b = lowerBound(c.volume, xmax + 1e-9);
+    for (let i = a; i < b; i++) {
+      const v = c.amplitude[i];
+      if (Number.isNaN(v)) continue; // a gap in a comparison's curve
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
   }
   if (!Number.isFinite(lo)) return [0, 1];
   if (lo > 0 && lo < 0.3 * hi) lo = 0; // anchor mostly-positive signals at zero
@@ -125,6 +133,7 @@ function drawLine(ctx, c, xmin, xmax, sx, sy) {
   for (let i = a; i < b; i++) {
     const px = Math.round(sx(v[i]) * 2) / 2;
     const y = c.amplitude[i];
+    if (Number.isNaN(y)) continue; // a gap: no point at this volume
     if (px !== col) {
       flush();
       if (col === null) ctx.moveTo(px, sy(y));
@@ -163,6 +172,9 @@ function vline(ctx, x, y0, y1) {
  * opts: curves (ordered), layout ('overlay'|'stacked'), xmin, xmax, showPhases,
  *       showFractions, title, subtitle, width, height, and bands: [{from, to, fill, edge}]
  *       shaded under the curves (for the page; the figures for the notebook have none)
+ * A curve may bring `color`, `label` (legend text), `dash` (line dash pattern) and `group`: curves
+ * with the same group share one y axis, `groupLabel` names it, and `lineWidth` sets the stroke.
+ * opts.compare draws any number of curves as an overlay, and opts.xLabel replaces "Volume (ml)".
  * Returns geometry for hover readouts.
  */
 export function drawChromatogram(canvas, result, opts) {
@@ -176,7 +188,7 @@ export function drawChromatogram(canvas, result, opts) {
   ctx.lineCap = "round";
 
   const all = result.curves;
-  const overlay = opts.layout !== "stacked" && curves.length > 1;
+  const overlay = opts.compare || (opts.layout !== "stacked" && curves.length > 1);
   const PAD = 28;
 
   // ---------------------------------------------------------------- vertical layout
@@ -203,7 +215,8 @@ export function drawChromatogram(canvas, result, opts) {
     let lx = PAD;
     let row = 0;
     for (const c of curves) {
-      const label = shortName(c, all);
+      if (c.noLegend) continue; // drawn, but named by another curve's entry
+      const label = c.label ?? shortName(c, all);
       const w = 40 + ctx.measureText(label).width;
       if (lx + w > W - PAD && lx > PAD) {
         lx = PAD;
@@ -221,7 +234,17 @@ export function drawChromatogram(canvas, result, opts) {
 
   const panels = [];
   if (overlay) {
-    for (const c of curves) panels.push({ curve: c, y0: top, y1: bottom });
+    // curves of one group share a panel (one y axis); every other curve has its own
+    const byGroup = new Map();
+    for (const c of curves) {
+      const key = c.group ?? c;
+      if (!byGroup.has(key)) {
+        const p = { curve: c, curves: [], y0: top, y1: bottom };
+        byGroup.set(key, p);
+        panels.push(p);
+      }
+      byGroup.get(key).curves.push(c);
+    }
   } else {
     const labelH = FS.panel + 14;
     const gap = 26 + labelH;
@@ -231,7 +254,7 @@ export function drawChromatogram(canvas, result, opts) {
     let y = top + labelH;
     curves.forEach((c, i) => {
       const h = (avail * weights[i]) / total;
-      panels.push({ curve: c, y0: y, y1: y + h });
+      panels.push({ curve: c, curves: [c], y0: y, y1: y + h });
       y += h + gap;
     });
   }
@@ -242,15 +265,17 @@ export function drawChromatogram(canvas, result, opts) {
     const plotH = p.y1 - p.y0;
     const withPhases = overlay || i === 0;
     const headroom = withPhases ? Math.min(0.35, phaseBand / plotH) : 0.02;
-    const [lo, hi] = yRange(p.curve, xmin, xmax, headroom);
+    const [lo, hi] = yRange(p.curves, xmin, xmax, headroom);
     p.yt = niceTicks(lo, hi, Math.max(3, Math.round(plotH / 60)));
     p.lo = Math.min(lo, p.yt.ticks[0] ?? lo);
     p.hi = hi;
     p.sy = (v) => p.y1 - ((v - p.lo) / (p.hi - p.lo)) * plotH;
     p.labels = p.yt.ticks.filter((t) => t <= p.hi + 1e-9).map((t) => [t, tickLabel(t, p.yt.step)]);
     p.tickW = Math.max(0, ...p.labels.map(([, s]) => ctx.measureText(s).width));
-    p.color = curveColor(p.curve);
-    p.label = shortName(p.curve, all) + (p.curve.unit && p.curve.unit.toLowerCase() !== "ratio" ? ` (${p.curve.unit})` : "");
+    const colours = new Set(p.curves.map(curveColor));
+    p.color = colours.size === 1 ? [...colours][0] : INK.axis; // an axis shared by several colours is ink
+    p.label = p.curve.groupLabel
+      ?? shortName(p.curve, all) + (p.curve.unit && p.curve.unit.toLowerCase() !== "ratio" ? ` (${p.curve.unit})` : "");
   });
 
   // ---------------------------------------------------------------- horizontal layout
@@ -309,11 +334,13 @@ export function drawChromatogram(canvas, result, opts) {
     for (const l of legend) {
       const y = legendTop + l.row * (FS.legend + 14) + FS.legend / 2;
       ctx.strokeStyle = curveColor(l.c);
-      ctx.lineWidth = 4;
+      ctx.lineWidth = l.c.lineWidth ? Math.max(2, l.c.lineWidth + 1) : 4;
+      ctx.setLineDash(l.c.dash ?? []);
       ctx.beginPath();
       ctx.moveTo(l.x, y);
       ctx.lineTo(l.x + 28, y);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.fillStyle = INK.secondary;
       ctx.fillText(l.label, l.x + 40, y);
     }
@@ -477,9 +504,13 @@ export function drawChromatogram(canvas, result, opts) {
     ctx.beginPath();
     ctx.rect(left, p.y0 - 2, right - left, p.y1 - p.y0 + 4);
     ctx.clip();
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 2.5;
-    drawLine(ctx, p.curve, xmin, xmax, sx, p.sy);
+    for (const c of p.curves) {
+      ctx.strokeStyle = curveColor(c);
+      ctx.lineWidth = c.lineWidth ?? 2.5;
+      ctx.setLineDash(c.dash ?? []);
+      drawLine(ctx, c, xmin, xmax, sx, p.sy);
+    }
+    ctx.setLineDash([]);
     ctx.restore();
   });
   drawPhaseLabels?.();
@@ -517,7 +548,7 @@ export function drawChromatogram(canvas, result, opts) {
   for (const t of xt.ticks) ctx.fillText(tickLabel(t, xt.step), sx(t), plotBottom + TICK + 6);
   font(ctx, FS.axisTitle);
   ctx.fillStyle = INK.secondary;
-  ctx.fillText("Volume (ml)", (left + right) / 2, plotBottom + TICK + 6 + FS.tick + 10);
+  ctx.fillText(opts.xLabel ?? "Volume (ml)", (left + right) / 2, plotBottom + TICK + 6 + FS.tick + 10);
 
   return { panels, left, right, top: plotTop, bottom: plotBottom, xmin, xmax, scale };
 }

@@ -15,6 +15,7 @@ export const DEFAULT_CURVES = ["UV 1_280", "Cond", "Conc B"];
 export function initialState() {
   return {
     ...initialWorkbench(),
+    mode: "run", // "run" is everything else on the page; "compare" is the overlay of runs held in BDB
     status: { text: "", error: false },
     found: [], runIndex: 0, fileName: "",
     run: null, curves: [], summary: null, end: 0,

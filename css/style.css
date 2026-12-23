@@ -69,7 +69,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .narrow-notice { display: none; margin: 0; padding: 24px 16px; font-size: 16px; line-height: 22px; }
 @media (max-width: 671px) {
   .frame { display: block; }
-  .frame > .top, .frame > .bench { display: none; }
+  .frame > .top, .frame > .bench, .frame > .compare { display: none; }
   .narrow-notice { display: block; }
 }
 
@@ -353,3 +353,21 @@ table.data td.role { padding-top: 2px; padding-bottom: 2px; }
 .tour-actions { display: flex; align-items: center; gap: 8px; }
 .tour-actions .spacer { flex: 1; }
 @media (max-width: 879px) { #tour-menu { display: none; } }
+
+/* ---- Compare: a mode of its own. The run's workbench stays as it is, out of sight, until Compare is closed. */
+.compare { grid-template-columns: var(--panel-width) minmax(0, 1fr); }
+.compare:not([hidden]) { display: grid; }
+.frame[data-mode="compare"] > .bench:not(.compare) { display: none; }
+.frame[data-mode="compare"] :is(#bdb-top, #download-menu, #open-another, #file-chip, #tour-menu, #howto-button) { display: none; }
+.compare .panel-body { padding: 12px; }
+.compare .figure-box canvas.chart { cursor: default; }
+.cmp-runs { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.cmp-runs li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 8px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--field); }
+.cmp-swatch { width: 14px; height: 4px; border-radius: 2px; }
+.cmp-runs .cmp-label { width: 100%; }
+.cmp-runs .cmp-full, .combo-list .s-name.trunc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-runs .cmp-full { grid-column: 2 / 4; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.cmp-runs .cmp-offset { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+.cmp-runs .cmp-offset input { width: 5.5rem; }
+.cmp-runs .cmp-missing { grid-column: 2 / 4; font-size: 12px; color: var(--error); }
+.cmp-signin a { color: var(--accent); }

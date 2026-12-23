@@ -72,6 +72,28 @@ Both CSVs use a fixed volume step (default 0.01 ml) like the UNICORN evaluation 
 the recorded value nearest that volume, so nothing is interpolated. Cells outside a detector's
 recorded range are blank. Optional extra columns: time (min) and column volumes (CV).
 
+## Compare
+
+Compare, in the top bar, overlays the stored chromatograms of up to eight runs held in BDB as a
+simple figure. It is a mode of its own: the run on the page is left as it is and is there again when
+Compare is closed. It is offered only where BDB is behind the page (at `/fplc/`), and asks for a
+sign-in when nobody is signed in; the curves are never read from a file.
+
+- Runs are found by result name, project code, culture or lot code, or lot alias
+  (`purification/runs.json` in BDB) and listed with the date run, the column and what they purified.
+  Each run's A280, and its conductivity when asked for, are read from `purification/<id>/curves.json`
+  once and kept in memory for the session.
+- A legend name per run, by default what it purified and its batch code. Conductivity is on a second
+  axis, dashed and thin, in its run's colour.
+- Align at: as run, injection or start of elution, each offered only when every run has that mark in
+  BDB's reading; and an offset in mL per run. The x axis says what zero is. Volume range: from and to
+  in mL, and Reset.
+- Download SVG or PNG, both drawn by `js/plot.js` (the SVG through `js/svg.js`, a recorder with the
+  canvas calls the plot makes). The runs and settings ride in the page address (`?compare=`), so the
+  link opens the same comparison for anyone BDB lets see those runs.
+- Absorbance is not normalised. `yTransform` in `js/compare/model.js` is the one place a run's
+  values would be transformed before drawing.
+
 ## Getting the export out of UNICORN
 
 In UNICORN Evaluation, open the result, then **File › Export › Result** and save the `.zip`.
@@ -92,6 +114,7 @@ A zip that contains one or more result zips (e.g. a folder you zipped up) also w
 | `js/notebook.js` | The handling paragraph, remembered values, and the notebook block (HTML and text) |
 | `js/workbench.js`, `js/store.js` | Sections, following the scrolled column, the folded panel; the one state store |
 | `js/hits.js` | What a click or drag on the plot is over |
+| `js/compare/`, `js/ui/compare.js`, `js/svg.js` | Compare mode: the runs chosen and how they are aligned, BDB's run finder and vectors, the figure, and the SVG writer that `plot.js` draws into |
 | `js/bdb/` | BDB: the reading and state sent, the share request, the target box, reopening |
 | `js/version.js` | The version sent with each reading |
 | `bin/read-export.mjs` | The reading of an export with default choices, as JSON, for a reader with no page |

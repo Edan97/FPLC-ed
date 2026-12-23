@@ -14,6 +14,7 @@ import { mountNotebook } from "./ui/notebook-section.js";
 import { mountDownloads } from "./ui/downloads.js";
 import { mountBdb } from "./ui/bdb-section.js";
 import { mountTour } from "./ui/tour.js";
+import { mountCompare } from "./ui/compare.js";
 
 const store = createStore(initialState());
 const setStatus = (text, error = false) => store.set({ status: { text, error } });
@@ -104,6 +105,7 @@ const renders = [
   mountDownloads(store, { onStatus: setStatus, copyEntry: notebook.copyEntry }),
   mountStage(store, { onStatus: setStatus }),
   mountBdb(store, { onStatus: setStatus, openBytes }),
+  mountCompare(store),
 ];
 const render = (s, before) => {
   for (const r of renders) r(s, before);
