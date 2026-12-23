@@ -36,7 +36,8 @@ own height. Only the right-hand column scrolls; wide tables scroll sideways in t
 header row stays at the top of the column while the table is read.
 
 Publicly available FPLC data processor. Drop in a Cytiva UNICORN result export (`.zip`) and get a
-chromatogram PNG and tidy CSVs. Everything runs in your browser and files are never uploaded.
+chromatogram PNG and tidy CSVs. Everything is read and drawn in your browser, and a run is sent
+to BDB only when you press Share to BDB or Save to account.
 
 A Tour button in the top bar walks through the page for one run, on the person's own run or a made-up example; its words and how it is built are in [docs/tour.md](docs/tour.md).
 
