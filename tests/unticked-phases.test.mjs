@@ -84,3 +84,32 @@ test("with every phase unticked, the part says so in one line and copies no phas
   await new Promise((r) => setTimeout(r, 0));
   assert.ok(copied.at(-1).includes("No phases ticked."));
 });
+
+test("each summary row carries the phase's index in the full list, which the figures' link looks up", () => {
+  store.set({ ticks: { 0: true, 1: false } });
+  const phases = tablesOf(store.get()).phases;
+  const find = (i) => [...table.querySelectorAll("tbody tr")].find((r) => r.dataset.pick === String(i));
+  const ticked = phases.findIndex((p) => p.tick);
+  const unticked = phases.findIndex((p) => !p.tick && p.ran);
+  assert.ok(ticked !== -1 && unticked !== -1);
+  assert.ok(find(ticked), "a ticked phase's row is found");
+  assert.equal(find(unticked), undefined, "an unticked phase's row is not");
+});
+
+test("a phase that did not run stays in the Method part, marked not run, even with nothing ticked", async () => {
+  const state = stateForRun(initialState(), loadFixture("protein-a-1ml"));
+  const summary = { ...state.summary, phases: state.summary.phases.slice(0, -1) };
+  store.set({ ...state, summary, ticks: {}, pickedPhase: null, pickedFrom: null });
+  const t = tablesOf(store.get()).phases;
+  const last = t.length - 1;
+  assert.equal(t[last].ran, false);
+  assert.ok(rows().includes(String(last)), "its summary row is there");
+  assert.ok($("phase-tables").querySelector(`#phase-${last} .kind`).textContent.includes("not run"));
+  t.forEach((p, i) => { if (p.ran && ticks()[i].checked) untick(i); });
+  assert.deepEqual(rows(), [String(last)], "only the not-run phase is left");
+  assert.notEqual($("phase-tables").textContent, NONE);
+  assert.equal($("summary-table").parentElement.hidden, false);
+  $("copy-method").click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(!copied.at(-1).split("PHASES")[1].includes(t[last].name), "the copy never listed a phase that did not run");
+});

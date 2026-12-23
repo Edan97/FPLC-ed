@@ -10,8 +10,11 @@ import { tablesOf, remember } from "./model.js";
 
 export const NONE = "No phases are ticked; tick one under Phases in the notebook to show it here.";
 
-/** The ticked phases with their index in the full list (figures and picks use that index). */
-export const shown = (tables) => tables.phases.map((p, i) => [p, i]).filter(([p]) => p.tick);
+/**
+ * The phases the Method part shows, with their index in the full list (figures and picks use that
+ * index): the ticked ones, and any that did not run, which cannot be ticked and stay visible.
+ */
+export const shown = (tables) => tables.phases.map((p, i) => [p, i]).filter(([p]) => p.tick || !p.ran);
 
 export function mountMethod(store) {
   const inputs = new Map();
