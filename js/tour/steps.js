@@ -49,7 +49,7 @@ export const STEPS = [
   {
     id: "areas", selector: '[data-section="fractions"] .group', view: { section: "fractions" },
     title: "Areas and baseline",
-    text: "Each fraction's area is derived for every recorded wavelength, less a baseline: the level at the start of the phase unless you choose another. The UV path length is read from the export.",
+    text: "Each fraction's area is derived for every recorded wavelength, less a morphological baseline (UNICORN's default) unless you choose another; the dashed line under the A280 trace. The UV path length is read from the export.",
   },
   {
     id: "kept", selector: "#part-fractions", view: { section: "fractions" },

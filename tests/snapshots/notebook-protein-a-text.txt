@@ -130,6 +130,8 @@ Fraction	Phase	Volume (ml)	Size (ml)	Intake	Max A280 (mAU)	A280 area (mAU·ml)	A
 3.A.4	Elution 1 pH 3.4	12.69–13.69	1.00	B1 (20 mM citric acid pH 3.4)	769	478	1433
 3.A.5	Elution 1 pH 3.4	13.69–14.49	0.80	B1 (20 mM citric acid pH 3.4)	784	608	1824
 
+Areas against a morphological baseline, structure width 6.5 ml (a fifth of the run).
+
 B. Elution profile (zoomed in view)
 
 [Chromatogram zoomed on the elution: see the image]

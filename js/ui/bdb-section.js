@@ -125,7 +125,7 @@ export function mountBdb(store, { onStatus, openBytes }) {
   function notebookText(s, tables, fractions) {
     const block = $("block");
     if (block.childNodes.length) return blockText(block);
-    const model = assembleModel({ result: s.run, summary: s.summary, tables, form: s.form, fractions, figures: {} });
+    const model = assembleModel({ result: s.run, summary: s.summary, tables, form: s.form, fractions, figures: {}, baseline: s.baseline });
     return blockText(buildBlock(document, model));
   }
 

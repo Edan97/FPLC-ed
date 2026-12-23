@@ -8,7 +8,7 @@
 // ever put into the page with textContent and setAttribute, never as markup.
 
 import { inletUse, mixText } from "./summary.js";
-import { whole } from "./areas.js";
+import { whole, baselineText, runStructureWidth, DEFAULT_BASELINE } from "./areas.js";
 import { SUMMARY_COLUMNS, summaryRows } from "./method.js";
 
 // ------------------------------------------------------------------ the form
@@ -129,7 +129,9 @@ export function keptTable(kept) {
   for (const nm of nms) head.push(`A${nm} area (mAU·ml)`);
   const area = (f, nm) => {
     const w = f.waves.find((x) => x.nm === nm);
-    return w ? `${whole(w.area)}${w.saturated ? " (saturated)" : ""}` : "";
+    if (!w) return "";
+    if (w.saturated) return `at least ${whole(w.area)} (saturated)`;
+    return w.withinNoise ? "0 (within noise)" : whole(w.area);
   };
   const rows = kept.map((f) => [
     f.name, f.phase, `${f.start.toFixed(2)}–${f.end.toFixed(2)}`, f.volume.toFixed(2),
@@ -169,8 +171,9 @@ export function methodName(result) {
  *   form              the form (values, buffers, handling)
  *   fractions         fractionAreas(...) rows, each with .kept
  *   figures           { overview, focus } PNG data URLs
+ *   baseline          the baseline mode the areas were taken against
  */
-export function assembleModel({ result, summary, tables, form, fractions, figures }) {
+export function assembleModel({ result, summary, tables, form, fractions, figures, baseline = DEFAULT_BASELINE }) {
   const values = form.values;
   const kept = fractions.filter((f) => f.kept).map((f) => ({ ...f, intake: mixText(f.mix, form.buffers) }));
   return {
@@ -183,6 +186,7 @@ export function assembleModel({ result, summary, tables, form, fractions, figure
     phases: tables.phases.filter((p) => p.tick).map((p) => ({ title: p.name, rows: [...p.programmed, ...p.ranRows] }))
       .filter((p) => p.rows.length),
     kept: keptTable(kept),
+    keptNote: `Areas against ${baselineText(baseline, runStructureWidth(result))}.`,
     figures: { overview: figures.overview ?? null, focus: figures.focus ?? null },
     handlingTitle: values.desaltingColumn && form.handling.includes("{desalting_column}") ? "4. Desalting" : "4. Handling after purification",
     handling: fillHandling(form.handling, kept, values),
@@ -194,7 +198,7 @@ const PNG_URL = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 /**
  * The block is built from one model object:
  *   { run:[[label,value]], inlets:{head,rows}, summary:{head,rows},
- *     phases:[{title, rows}], kept:{head,rows}, figures:{overview, focus, omitted}, handlingTitle, handling }
+ *     phases:[{title, rows}], kept:{head,rows}, keptNote, figures:{overview, focus, omitted}, handlingTitle, handling }
  * Figures are PNG data URLs or null; `omitted` leaves a line saying where to paste them.
  */
 
@@ -258,6 +262,7 @@ export function buildBlock(doc, m) {
   if (m.kept.rows.length) {
     root.append(el(doc, "h3", "Fractions kept"));
     root.append(table(doc, m.kept.head, m.kept.rows));
+    if (m.keptNote) root.append(el(doc, "p", m.keptNote));
   }
   root.append(el(doc, "h3", "B. Elution profile (zoomed in view)"));
   root.append(figure(doc, m.figures.focus, "Chromatogram zoomed on the elution", m.figures.omitted));

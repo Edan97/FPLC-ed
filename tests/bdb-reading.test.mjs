@@ -45,7 +45,8 @@ test("the reading is in the shape BDB requires", () => {
     }
   }
   assert.deepEqual(r.uv_channels, [{ channel: 1, nm: 280 }, { channel: 3, nm: 214 }]);
-  assert.equal(r.baseline_mode, "phase");
+  assert.equal(r.baseline_mode, "morphological");
+  assert.ok(r.baseline_width_ml > 0, "the structure width goes with it");
   assert.match(r.notebook, /^1\. Purification Run\n/);
   assert.ok(r.phases.some((p) => p.programmed.length && p.ran_rows.length), "phases carry what was programmed and what ran");
   assert.doesNotThrow(() => JSON.parse(JSON.stringify(r)));

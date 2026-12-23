@@ -427,6 +427,7 @@
 <td>1824</td>
 </tr>
 </table>
+<p>Areas against a morphological baseline, structure width 6.5 ml (a fifth of the run).</p>
 <h3>B. Elution profile (zoomed in view)</h3>
 <p>
 <img width="800" alt="Chromatogram zoomed on the elution" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">

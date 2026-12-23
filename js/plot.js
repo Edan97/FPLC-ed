@@ -171,7 +171,9 @@ function vline(ctx, x, y0, y1) {
  * Draw a chromatogram.
  * opts: curves (ordered), layout ('overlay'|'stacked'), xmin, xmax, showPhases,
  *       showFractions, title, subtitle, width, height, and bands: [{from, to, fill, edge}]
- *       shaded under the curves (for the page; the figures for the notebook have none)
+ *       shaded under the curves (for the page; the figures for the notebook have none), and
+ *       baselines: [{of, amplitude}], each drawn dashed in the colour of the curve named `of`, on
+ *       its axis, at that curve's volumes (on the page only, like the bands)
  * A curve may bring `color`, `label` (legend text), `dash` (line dash pattern) and `group`: curves
  * with the same group share one y axis, `groupLabel` names it, and `lineWidth` sets the stroke.
  * opts.compare draws any number of curves as an overlay, and opts.xLabel replaces "Volume (ml)".
@@ -509,6 +511,14 @@ export function drawChromatogram(canvas, result, opts) {
       ctx.lineWidth = c.lineWidth ?? 2.5;
       ctx.setLineDash(c.dash ?? []);
       drawLine(ctx, c, xmin, xmax, sx, p.sy);
+    }
+    for (const b of opts.baselines ?? []) {
+      const c = p.curves.find((k) => k.name === b.of);
+      if (!c) continue;
+      ctx.strokeStyle = curveColor(c);
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 5]);
+      drawLine(ctx, { volume: c.volume, amplitude: b.amplitude }, xmin, xmax, sx, p.sy);
     }
     ctx.setLineDash([]);
     ctx.restore();

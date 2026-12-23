@@ -68,7 +68,7 @@ In this order. The first is for a page with no run, and the second takes its pla
    - Points at: `#panel`, with the page on the method section.
 
 8. Areas and baseline
-   - Words: Each fraction's area is derived for every recorded wavelength, less a baseline: the level at the start of the phase unless you choose another. The UV path length is read from the export.
+   - Words: Each fraction's area is derived for every recorded wavelength, less a morphological baseline (UNICORN's default) unless you choose another; the dashed line under the A280 trace. The UV path length is read from the export.
    - Points at: `[data-section="fractions"] .group`, with the page on the fractions section.
 
 9. Kept fractions and their roles

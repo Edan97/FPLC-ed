@@ -4,7 +4,7 @@
 // it stores the document as sent and reads `run`, `fractions` (names, phases, volumes, kept,
 // role, waves) and `notebook` from it.
 import { READER } from "../version.js";
-import { uvChannels, pathLength, isElutionFraction, fractionAreas, keepElutionByDefault } from "../areas.js";
+import { uvChannels, pathLength, isElutionFraction, fractionAreas, keepElutionByDefault, runStructureWidth, DEFAULT_BASELINE } from "../areas.js";
 import { runKind, newForm, methodName, assembleModel, buildBlock, blockText } from "../notebook.js";
 import { phaseSummary } from "../summary.js";
 import { methodTables } from "../method.js";
@@ -49,7 +49,8 @@ const rows = (list) => (list ?? []).map(([k, v]) => [String(k), String(v)]);
  *   tables     methodTables(...) with the ticks applied (phases carry tick, start, end)
  *   fractions  fractionAreas(...) rows, each with kept and role (see roleOf)
  *   form       the notebook form: buffers per inlet
- *   baseline   the baseline mode for the areas
+ *   baseline   the baseline mode for the areas; with "morphological", the structure width it
+ *              was taken with goes beside it as baseline_width_ml
  *   pathCm     the UV path length the areas were read at
  *   notebook   the notebook block as text (blockText)
  *   curves     the `curves` member (buildCurves(result).curves), or null to send none; left out of
@@ -93,6 +94,7 @@ export function buildReading({ result, summary, tables, fractions, form, baselin
     path_cm: num(pathCm),
     path_from: Math.abs(pathCm - path.cm) < 1e-9 ? path.from : "typed",
     baseline_mode: baseline,
+    ...(baseline === "morphological" ? { baseline_width_ml: num(runStructureWidth(result)) } : {}),
     fractions: fractions.map((f) => ({
       name: f.name,
       phase: f.phase || null,
@@ -102,7 +104,10 @@ export function buildReading({ result, summary, tables, fractions, form, baselin
       kept: !!f.kept,
       role: f.kept ? (f.role ?? defaultRole(f)) : null,
       saturated: !!f.saturated,
-      waves: f.waves.map((w) => ({ nm: w.nm, baseline: num(w.baseline), area: num(w.area), max: num(w.max), saturated: !!w.saturated })),
+      waves: f.waves.map((w) => ({
+        nm: w.nm, baseline: num(w.baseline), area: num(w.area), max: num(w.max), max_raw: num(w.maxRaw),
+        within_noise: !!w.withinNoise, saturated: !!w.saturated,
+      })),
     })),
     notebook: notebook ?? "",
     ...(curves ? { curves } : {}),
@@ -116,7 +121,7 @@ export function keptField(fractions) {
 
 /**
  * The reading with the page's default choices, for a reader with no person at it: the phases
- * ticked as the page ticks them, the areas against the level at the start of each phase, the
+ * ticked as the page ticks them, the areas against the morphological baseline, the
  * path length from the export, the elution fractions kept as product (none when there are more
  * than the page keeps by default), no buffers named, and the notebook block without figures.
  * `doc` makes the block (a DOM document; linkedom's in Node).
@@ -126,7 +131,7 @@ export function defaultReading(result, doc) {
   const summary = phaseSummary(result);
   const form = newForm(result, {});
   const tables = methodTables(result, summary, form.buffers);
-  const baseline = "phase";
+  const baseline = DEFAULT_BASELINE;
   const pathCm = pathLength(result).cm;
   const rows = fractionAreas(result, summary, { baseline, pathCm });
   const byDefault = keepElutionByDefault(rows);
@@ -134,7 +139,7 @@ export function defaultReading(result, doc) {
     const kept = byDefault && isElutionFraction(f);
     return { ...f, kept, role: kept ? defaultRole(f) : null };
   });
-  const model = assembleModel({ result, summary, tables, form, fractions, figures: {} });
+  const model = assembleModel({ result, summary, tables, form, fractions, figures: {}, baseline });
   const notebook = blockText(buildBlock(doc, model));
   return buildReading({ result, summary, tables, fractions, form, baseline, pathCm, notebook, curves: buildCurves(result).curves });
 }

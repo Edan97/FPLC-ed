@@ -13,6 +13,7 @@ import { volumeAt, overPlot, dragRange, indexAt } from "../hits.js";
 import { foldPanel } from "../workbench.js";
 import { $, h } from "./dom.js";
 import { figureOptions, tablesOf, fractionsOf } from "./model.js";
+import { morphologicalBaseline, runStructureWidth, uvChannels } from "../areas.js";
 import { copyFigure, downloadFigure } from "./figures.js";
 import { scrollColumnTo, inView } from "./shell.js";
 
@@ -42,6 +43,16 @@ export function bandsFor(s, which) {
     });
   }
   return bands;
+}
+
+/**
+ * The baselines drawn on the figures (on screen only): under the morphological baseline, the
+ * floor each recorded UV trace's areas are taken above, under its own trace.
+ */
+export function baselinesFor(s) {
+  if (s.baseline !== "morphological" || !s.run) return [];
+  const width = runStructureWidth(s.run);
+  return uvChannels(s.run).map(({ name, curve }) => ({ of: name, amplitude: morphologicalBaseline(curve, width) }));
 }
 
 /** The figure a fraction or phase is best seen on: the elution figure if it lies within its range. */
@@ -76,7 +87,7 @@ export function mountStage(store, { onStatus }) {
       if (!s.run) return;
       const bar = $("part-overview").querySelector(".part-bar").offsetHeight || 44;
       for (const f of Object.values(figs)) {
-        const opts = { ...figureOptions(s, f.which), bands: bandsFor(s, f.which) };
+        const opts = { ...figureOptions(s, f.which), bands: bandsFor(s, f.which), baselines: baselinesFor(s) };
         const room = f.box.parentElement.clientWidth - 24;
         if (room <= 0) continue;
         const tallest = Math.max(160, col.clientHeight - bar - 12 - 16);

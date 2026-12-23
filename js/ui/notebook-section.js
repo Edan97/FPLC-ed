@@ -62,7 +62,7 @@ export function mountNotebook(store) {
     const f = s.figures;
     const root = buildBlock(document, assembleModel({
       result: s.run, summary: s.summary, tables: tablesOf(s), form: s.form, fractions: fractionsOf(s),
-      figures: { overview: f.overview, focus: f.focus },
+      figures: { overview: f.overview, focus: f.focus }, baseline: s.baseline,
     }));
     block.replaceChildren(...root.childNodes);
   }

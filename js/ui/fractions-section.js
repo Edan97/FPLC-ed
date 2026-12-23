@@ -2,7 +2,7 @@
 // estimate (panel), and the fraction table with its kept ticks (the Fractions part). A fraction
 // clicked on a figure is picked in the table (and, while Fractions is chosen, kept or let go); a
 // row clicked is picked on the figures. A kept fraction has a role, for BDB.
-import { BASELINES, MAX_DEFAULT_KEPT, isElutionFraction, pathLength, whole, fixed } from "../areas.js";
+import { BASELINES, MAX_DEFAULT_KEPT, isElutionFraction, pathLength, whole, fixed, baselineText, runStructureWidth } from "../areas.js";
 import { mixText } from "../summary.js";
 import { changed } from "../store.js";
 import { $, h, headRow, tableText, copyText } from "./dom.js";
@@ -41,12 +41,20 @@ export function mountFractions(store) {
       { label: "Max A280 (mAU)", value: (f) => (f.maxA280 === null ? "" : whole(f.maxA280)), num: true },
       ...wl.map((nm) => ({
         label: `A${nm} area (mAU·ml)`, num: true,
-        value: (f) => { const w = f.waves.find((x) => x.nm === nm); return w ? whole(w.area) : ""; },
+        value: (f) => { const w = f.waves.find((x) => x.nm === nm); return w ? areaText(w) : ""; },
       })),
-      { label: "A280 baseline (mAU)", value: (f) => f.waves.find((w) => w.nm === 280)?.baseline.toFixed(1) ?? "", num: true },
+      { label: s.baseline === "morphological" ? "A280 baseline, mean (mAU)" : "A280 baseline (mAU)", value: (f) => f.waves.find((w) => w.nm === 280)?.baseline.toFixed(1) ?? "", num: true },
       ...(haveMass ? [{ label: "mg, estimate", value: (f) => (f.mg === null ? "" : fixed(f.mg, 3)), num: true }] : []),
       { label: "", value: (f) => (f.saturated ? "Saturated: area and estimate are low" : ""), flag: true },
     ];
+  }
+
+  // An area as the table shows it: a lower bound when the trace was clipped, and within noise when
+  // it cannot be told from zero.
+  function areaText(w) {
+    if (w.saturated) return `at least ${whole(w.area)}`;
+    if (w.withinNoise) return "within noise";
+    return whole(w.area);
   }
 
   // A kept fraction's role for BDB: product, flow-through or other. It starts at what the
@@ -97,10 +105,13 @@ export function mountFractions(store) {
 
   function notes(s, fractions) {
     if (!fractions.length) return "No fractions were collected in this run.";
-    const parts = ["Areas are trapezoid sums over each fraction minus the baseline."];
+    const parts = [`Areas are trapezoid sums over each fraction, against ${baselineText(s.baseline, runStructureWidth(s.run))}.`];
+    if (s.baseline === "morphological") {
+      parts.push("The baseline is the dashed line under each trace. A flow-through plateau a fifth of the run wide or wider is baseline, so it has about no area; a narrower one is counted.");
+    }
     if (!fractions.some((f) => f.mg !== null)) parts.push("Type MW and ε280 in the panel for a mass estimate.");
     else parts.push("The mg estimate is on screen only, not in the block.");
-    if (fractions.some((f) => f.saturated)) parts.push("Saturated fractions read low.");
+    if (fractions.some((f) => f.saturated)) parts.push("Saturated fractions read low: their area is a lower bound.");
     return parts.join(" ");
   }
 

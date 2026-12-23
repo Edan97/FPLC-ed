@@ -1,6 +1,12 @@
 // Peak areas for the fraction table: trapezoid integration of a UV trace over each fraction's
 // volume range, against a baseline the person can see, with a flag for a flat-topped (saturated)
 // trace and an on-screen mass estimate.
+//
+// The baseline is morphological by default, the family UNICORN's own Peak Integrate uses and the
+// one gel-ed's pseudochromatograms use: a floor under the whole trace that a horizontal bar of a
+// set width (the structure width) can reach from below. Anything narrower than the bar stands
+// above the floor and is counted; anything wider (a drift, a long plateau, a monotonic decay) is
+// floor. See morphologicalBaseline.
 
 /** Value of a curve at volume v, interpolated linearly between samples (end values beyond the ends). */
 export function valueAt(curve, v) {
@@ -130,10 +136,127 @@ export function uvChannels(result) {
 }
 
 export const BASELINES = {
+  morphological: "Morphological (UNICORN's default)",
+  zero: "Zero (raw area)",
   phase: "Level at the start of the phase",
   lowest: "Lowest level in the phase",
-  zero: "Zero",
 };
+
+/** The baseline mode everything starts with, the page and the reading shared with BDB alike. */
+export const DEFAULT_BASELINE = "morphological";
+
+/**
+ * The structure width as a share of the run's volume: a fifth. It needs no tuning per run and is
+ * wider than a product peak with its tail on an affinity run, a desalted protein, or an
+ * aggregate-and-monomer cluster on SEC, so those stand whole above the floor; a flow-through
+ * plateau as wide as a fifth of the run or wider is floor, and a narrower one is counted.
+ */
+export const STRUCTURE_SHARE = 0.2;
+
+/** Noise smoothing before the floor is found, and after, as a share of the structure width. */
+const SMOOTH_SHARE = 0.05;
+
+/** The structure width for a curve, in ml: a fifth of the volume it spans. */
+export function structureWidth(curve) {
+  const x = curve.volume;
+  const n = x.length;
+  return n > 1 ? STRUCTURE_SHARE * (x[n - 1] - x[0]) : 0;
+}
+
+// Rolling minimum or maximum of y over [x_i - half, x_i + half] (cut at the ends), O(n) with a
+// monotone deque; x ascending, spacing need not be even.
+function rolling(x, y, half, better) {
+  const n = x.length;
+  const out = new Float64Array(n);
+  const dq = new Int32Array(n);
+  let head = 0;
+  let tail = 0;
+  let r = 0;
+  for (let i = 0; i < n; i++) {
+    while (r < n && x[r] <= x[i] + half) {
+      while (tail > head && !better(y[dq[tail - 1]], y[r])) tail--;
+      dq[tail++] = r++;
+    }
+    while (x[dq[head]] < x[i] - half) head++;
+    out[i] = y[dq[head]];
+  }
+  return out;
+}
+const lower = (a, b) => a < b; // a stays ahead of b in a minimum
+const higher = (a, b) => a > b;
+
+// Rolling mean of y over [x_i - half, x_i + half] (cut at the ends), by samples.
+function rollingMean(x, y, half) {
+  const n = x.length;
+  const sum = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) sum[i + 1] = sum[i] + y[i];
+  const out = new Float64Array(n);
+  let lo = 0;
+  let hi = 0;
+  for (let i = 0; i < n; i++) {
+    while (x[lo] < x[i] - half) lo++;
+    while (hi < n && x[hi] <= x[i] + half) hi++;
+    out[i] = (sum[hi] - sum[lo]) / (hi - lo);
+  }
+  return out;
+}
+
+const baselines = new WeakMap(); // curve -> Map(width -> baseline)
+
+/**
+ * The morphological baseline of a curve over the whole run: a Float64Array with a value for
+ * each sample. The trace is first smoothed over a twentieth of the structure width, so the floor
+ * runs through the noise rather than along its lowest points; the floor is the grey opening of
+ * that (a rolling minimum over the structure width, then a rolling maximum over it), smoothed
+ * again over the same twentieth so it has no corners, and never above the trace. A feature
+ * narrower than the structure width (a peak, a cluster of peaks, a short plateau) stands above
+ * the floor; one wider than it, and any stretch where the trace only rises or only falls (a
+ * drift, a step, a decay after loading), is floor. A dip below the floor is floor too, so it is
+ * never a negative peak. width is in ml, by default structureWidth(curve).
+ */
+export function morphologicalBaseline(curve, width = structureWidth(curve)) {
+  let byWidth = baselines.get(curve);
+  if (!byWidth) baselines.set(curve, (byWidth = new Map()));
+  if (byWidth.has(width)) return byWidth.get(width);
+  const { volume: x, amplitude: y } = curve;
+  let base;
+  if (!(width > 0) || x.length < 3) {
+    base = Float64Array.from(y);
+  } else {
+    const half = width / 2;
+    const soft = (width * SMOOTH_SHARE) / 2;
+    const smooth = rollingMean(x, y, soft);
+    const opened = rolling(x, rolling(x, smooth, half, lower), half, higher);
+    base = rollingMean(x, opened, soft);
+    for (let i = 0; i < base.length; i++) base[i] = Math.min(base[i], smooth[i], y[i]);
+  }
+  byWidth.set(width, base);
+  return base;
+}
+
+/** The least noise a trace is taken to have, in mAU: UNICORN records absorbance to 0.001 mAU. */
+const NOISE_FLOOR = 0.001;
+
+const residuals = new WeakMap(); // curve -> Map(width -> { curve, noise })
+
+// The trace less its morphological baseline, as a curve, and the noise left in it: per ml of
+// fraction, the median of what the trace stands above the floor by plus three times the spread
+// about that median (both robust, so the peaks, a small part of a run, do not count), and never
+// less than NOISE_FLOOR, the last digit UNICORN records.
+function residual(curve, width) {
+  let byWidth = residuals.get(curve);
+  if (!byWidth) residuals.set(curve, (byWidth = new Map()));
+  if (byWidth.has(width)) return byWidth.get(width);
+  const base = morphologicalBaseline(curve, width);
+  const amplitude = Float64Array.from(curve.amplitude, (v, i) => v - base[i]);
+  const sorted = Float64Array.from(amplitude).sort();
+  const median = sorted.length ? sorted[sorted.length >> 1] : 0;
+  const dev = Float64Array.from(amplitude, (v) => Math.abs(v - median)).sort();
+  const spread = dev.length ? 1.4826 * dev[dev.length >> 1] : 0;
+  const out = { curve: { volume: curve.volume, amplitude }, noise: Math.max(NOISE_FLOOR, Math.abs(median) + 3 * spread) };
+  byWidth.set(width, out);
+  return out;
+}
 
 /** Lowest sample in [a, b], or 0 when the range holds none. */
 function minIn(curve, a, b) {
@@ -144,21 +267,42 @@ function minIn(curve, a, b) {
   return m ?? 0;
 }
 
+/** What the areas were taken against, in one plain phrase: "Areas against ..." reads on. */
+export function baselineText(mode, widthMl) {
+  if (mode === "zero") return "zero (raw areas)";
+  if (mode === "lowest") return "the lowest level in each phase";
+  if (mode === "phase") return "the level at the start of each phase";
+  return `a morphological baseline, structure width ${widthMl.toFixed(1)} ml (a fifth of the run)`;
+}
+
+/** The structure width the areas of a run are taken with: that of its 280 nm trace, else its first UV trace. */
+export function runStructureWidth(result) {
+  const channels = uvChannels(result);
+  const c = channels.find((k) => k.nm === 280) ?? channels[0];
+  return c ? structureWidth(c.curve) : 0;
+}
+
 /**
  * Per-fraction areas. summary is phaseSummary(result). Options:
- *   baseline  "phase" (default: the trace's value at the start of the fraction's phase),
- *             "lowest" (its lowest value in the phase; suits a wash that starts high) or "zero"
+ *   baseline  "morphological" (default: see morphologicalBaseline), "zero" (raw area), or a
+ *             constant per phase: "phase" (the trace's value at the start of the fraction's
+ *             phase) or "lowest" (its lowest value in the phase)
+ *   structureWidth  in ml, for the morphological baseline; runStructureWidth(result) by default
  *   molecule  { mw, ext } with MW in Da and ε in M-1 cm-1 (both needed for a mass estimate)
  *   pathCm    UV path length in cm for the mass estimate
  * Returns one entry per summary.fractions, in order, with a row for each recorded wavelength
  * (the 280 nm trace first, then any other):
- *   { ..., waves: [{ nm, baseline, area, max, saturated }], mg, saturated }
- * mg comes from the 280 nm area only: mg = area[mAU ml] / 1000 * MW / (ε * path).
+ *   { ..., waves: [{ nm, baseline, area, max, maxRaw, withinNoise, saturated }], mg, saturated }
+ * baseline is the mean baseline over the fraction (mAU); area (mAU ml) and max (mAU) are both
+ * above that baseline; maxRaw is the trace's own highest value. Under the morphological baseline
+ * an area within the trace's noise of zero is 0 with withinNoise set. A saturated area is a lower
+ * bound. mg comes from the 280 nm area only: mg = area[mAU ml] / 1000 * MW / (ε * path).
  */
 export function fractionAreas(result, summary, opts = {}) {
-  const mode = opts.baseline ?? "phase";
+  const mode = opts.baseline in BASELINES ? opts.baseline : DEFAULT_BASELINE;
   const channels = uvChannels(result);
   const tops = new Map(channels.map((c) => [c.name, flatTops(c.curve)]));
+  const width = opts.structureWidth > 0 ? opts.structureWidth : runStructureWidth(result);
   const mw = Number(opts.molecule?.mw);
   const ext = Number(opts.molecule?.ext);
   const haveMass = mw > 0 && ext > 0 && opts.pathCm > 0;
@@ -166,14 +310,29 @@ export function fractionAreas(result, summary, opts = {}) {
     const phase = summary.phases.find((p) => p.name === f.phase && p.start <= f.start && f.start < p.end)
       ?? [...summary.phases].reverse().find((p) => p.start <= f.start);
     const waves = channels.map(({ name, nm, curve }) => {
+      const saturated = tops.get(name).some((t) => t.to >= f.start && t.from < f.end);
+      const maxRaw = maxIn(curve, f.start, f.end);
+      if (mode === "morphological") {
+        const r = residual(curve, width);
+        const area = trapezoidArea(r.curve, f.start, f.end);
+        const span = f.end - f.start;
+        const withinNoise = !saturated && Math.abs(area) <= r.noise * span;
+        const max = maxIn(r.curve, f.start, f.end);
+        return {
+          nm,
+          baseline: span > 0 ? (trapezoidArea(curve, f.start, f.end) - area) / span : valueAt(curve, f.start),
+          area: withinNoise ? 0 : area,
+          max: max === null ? null : withinNoise ? Math.max(0, max) : max,
+          maxRaw, withinNoise, saturated,
+        };
+      }
       const baseline = mode === "zero" || !phase ? 0
         : mode === "lowest" ? minIn(curve, phase.start, phase.end) : valueAt(curve, phase.start);
-      const saturated = tops.get(name).some((t) => t.to >= f.start && t.from < f.end);
       return {
         nm, baseline,
         area: trapezoidArea(curve, f.start, f.end, baseline),
-        max: maxIn(curve, f.start, f.end),
-        saturated,
+        max: maxRaw === null ? null : maxRaw - baseline,
+        maxRaw, withinNoise: false, saturated,
       };
     });
     const w280 = waves.find((w) => w.nm === 280);

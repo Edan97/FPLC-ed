@@ -4,7 +4,7 @@ import { initialWorkbench } from "../workbench.js";
 import { orderCurves } from "../table.js";
 import { phaseSummary } from "../summary.js";
 import { methodTables } from "../method.js";
-import { fractionAreas, isElutionFraction, keepElutionByDefault, pathLength } from "../areas.js";
+import { fractionAreas, isElutionFraction, keepElutionByDefault, pathLength, DEFAULT_BASELINE } from "../areas.js";
 import { focusRange } from "../focus.js";
 import { newForm, loadRemembered, methodName, numberIn, saveRemembered } from "../notebook.js";
 import { storage } from "./dom.js";
@@ -19,7 +19,7 @@ export function initialState() {
     status: { text: "", error: false },
     found: [], runIndex: 0, fileName: "",
     run: null, curves: [], summary: null, end: 0,
-    form: null, ticks: {}, kept: {}, roles: {}, baseline: "phase", pathCm: 0.2, auto: null,
+    form: null, ticks: {}, kept: {}, roles: {}, baseline: DEFAULT_BASELINE, pathCm: 0.2, auto: null,
     molecule: { mw: "", ext: "" }, // for the on-screen mass estimate only; never stored
     overview: { curves: [], preset: "whole", range: [0, 1] },
     focus: { curves: [], preset: "auto", range: [0, 1] },

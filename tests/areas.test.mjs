@@ -46,7 +46,7 @@ function twoWavelengths() {
 test("each recorded wavelength gets an area; a channel switched off is left out", () => {
   const { result, summary } = twoWavelengths();
   assert.deepEqual(uvChannels(result).map((c) => c.nm), [280, 214]);
-  const [wash, elution] = fractionAreas(result, summary);
+  const [wash, elution] = fractionAreas(result, summary, { baseline: "phase" });
   assert.deepEqual(elution.waves.map((w) => w.nm), [280, 214]);
   // Baseline is the level at the start of the phase: 5 mAU at 280, 20 mAU at 214 (the peak starts after 10 ml).
   assert.ok(Math.abs(elution.waves[0].baseline - 5) < 0.1);
@@ -67,13 +67,15 @@ test("zero baseline adds back the level", () => {
   assert.ok(Math.abs(z.area - a.area - 5 * 4) < 0.1);
 });
 
-test("a wash that starts high: the lowest level in the phase is the baseline that keeps its area positive", () => {
+test("a wash that starts high: negative from the start-of-phase level, not under the default baseline", () => {
   const run = loadFixture("protein-a-1ml");
   const summary = phaseSummary(run);
-  const [wash] = fractionAreas(run, summary);
+  const [wash] = fractionAreas(run, summary, { baseline: "phase" });
   const [washLow] = fractionAreas(run, summary, { baseline: "lowest" });
+  const [washMorph] = fractionAreas(run, summary);
   assert.ok(wash.waves[0].baseline > 100 && wash.waves[0].area < 0, "from the start-of-phase level the area goes negative");
   assert.ok(washLow.waves[0].baseline < 5 && washLow.waves[0].area > 0);
+  assert.ok(washMorph.waves[0].area >= 0, `morphological ${washMorph.waves[0].area}`);
 });
 
 test("a flat-topped trace is flagged on the fractions it covers, and only on that wavelength", () => {
@@ -128,7 +130,8 @@ test("on a Protein A run: areas follow the fraction ranges, max matches the tabl
   assert.deepEqual(rows.map((r) => r.name), ["1.A.1", "3.A.1", "3.A.2", "3.A.3", "3.A.4", "3.A.5"]);
   assert.deepEqual(rows.map((r) => r.waves.map((w) => w.nm)).flat(), Array(6).fill([280, 214]).flat());
   for (const r of rows) {
-    assert.equal(r.waves[0].max, r.maxA280);
+    assert.equal(r.waves[0].maxRaw, r.maxA280);
+    assert.ok(r.waves[0].max <= r.waves[0].maxRaw + 1e-9, "the maximum above the baseline is no more than the trace's own");
     assert.equal(r.saturated, false);
     assert.ok(r.name === "1.A.1" || (r.waves[0].area > -5 && r.waves[1].area > -50));
   }

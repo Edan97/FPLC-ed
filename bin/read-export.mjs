@@ -5,8 +5,8 @@
 //
 //   node bin/read-export.mjs RESULT.zip
 //
-// Defaults: the phases ticked as the page ticks them, areas against the level at the start of
-// each phase, the path length from the export, the elution fractions kept as product (none when
+// Defaults: the phases ticked as the page ticks them, areas against the morphological baseline
+// (structure width a fifth of the run), the path length from the export, the elution fractions kept as product (none when
 // there are more than twelve), wash fractions not kept, no buffers, the notebook block without
 // figures. Needs `npm install` (linkedom) for its DOM.
 import { readFile } from "node:fs/promises";

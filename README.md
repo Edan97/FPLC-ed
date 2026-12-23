@@ -50,8 +50,9 @@ A Tour button in the top bar walks through the page for one run, on the person's
   images (`Copy text and tables`, then `Copy image` on each figure). The buffer for each inlet, the
   handling wording and its optional storage buffer and desalting column are remembered in this browser
   (localStorage). The page makes no network calls.
-- **Fractions:** per fraction, the trapezoid area of each recorded UV wavelength over its volume range, minus a
-  chosen baseline (level at the start of the phase by default). A flat-topped trace is marked saturated. With
+- **Fractions:** per fraction, the trapezoid area of each recorded UV wavelength over its volume range, above a
+  baseline (morphological by default; see [Baseline](#baseline)). A flat-topped trace is marked saturated and its
+  area is a lower bound. With
   molecular weight and extinction coefficient typed in the Fractions panel (not kept), an on-screen mg estimate
   uses the UV path length from the export.
 
@@ -71,6 +72,33 @@ A Tour button in the top bar walks through the page for one run, on the person's
 Both CSVs use a fixed volume step (default 0.01 ml) like the UNICORN evaluation table. Each row holds
 the recorded value nearest that volume, so nothing is interpolated. Cells outside a detector's
 recorded range are blank. Optional extra columns: time (min) and column volumes (CV).
+
+## Baseline
+
+Fraction areas are taken against a morphological baseline, the family UNICORN's own Peak Integrate uses by default
+(UNICORN 7 Evaluation Manual, "Baseline calculation theory") and the one gel-ed's pseudochromatograms use. It is a
+floor under each UV trace, found over the whole run: the trace is smoothed over a twentieth of the structure width,
+the floor is the grey opening of that (a rolling minimum over the structure width, then a rolling maximum), smoothed
+again so it has no corners, and never above the trace (`morphologicalBaseline` in `js/areas.js`). On the page it is
+the dashed line under each trace.
+
+- **Structure width:** a fifth of the run's volume (10 ml on a 50 ml affinity run, 30 ml on a 150 ml SEC
+  run). It needs no tuning per run. UNICORN's own default comes from the widest peak it finds, which needs peak
+  detection; a column-volume multiple does not carry from a 1 ml affinity column (peaks 1 to 3 CV wide) to a 120 ml
+  SEC column (peaks under a tenth of a CV). A fifth of the run is wider than a product peak with its tail, a
+  desalted protein peak, or an aggregate and monomer together on SEC, so they stand whole above the floor.
+- **Flow-through:** a plateau or bump a fifth of the run wide or wider is floor, so its area is about zero; a
+  narrower one is counted. A trace that only falls (a wash decaying after loading) or only rises (a drift, a step
+  at the start of an elution, an autozero) is floor too.
+- **A peak on a tail:** the floor runs through the lowest point before the peak, so a peak starting on the decay of
+  a wash loses little; a constant level from the start of the phase can lose a quarter.
+- **Dips and noise:** a dip below the floor is floor, never a negative peak. An area within the trace's noise of
+  zero (the median of what the trace stands above its floor by, plus three robust spreads, per ml) is 0 and reads
+  "within noise".
+- **Maximum:** a fraction's `max` is its height above the same baseline; `max_raw` is the trace's own highest value.
+
+Zero (raw area), the level at the start of the phase, and the lowest level in the phase stay choosable in the
+Fractions panel. The reading sent to BDB says `baseline_mode` and, for the morphological one, `baseline_width_ml`.
 
 ## Compare
 
