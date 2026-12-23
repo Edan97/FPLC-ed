@@ -1,5 +1,5 @@
-// The Download menu in the top bar: the two figures as PNGs, the curves as CSVs, and the method and
-// run log as text. Each item saves one file. And the How to export note beside it.
+// The Download menu in the top bar: Copy for ELN, the two figures as PNGs, the curves as CSVs, and the method and
+// run log as text. Each item but the first saves one file. And the How to export note beside it.
 import { methodOutline } from "../unicorn.js";
 import { buildTable, toCsv } from "../table.js";
 import { summaryText } from "../summary.js";
@@ -67,7 +67,7 @@ export function popover(button, panel) {
   return close;
 }
 
-export function mountDownloads(store, { onStatus }) {
+export function mountDownloads(store, { onStatus, copyEntry }) {
   popover($("howto-button"), $("howto"));
   const menu = $("downloads");
   const close = popover($("download-button"), menu);
@@ -95,7 +95,23 @@ export function mountDownloads(store, { onStatus }) {
   const tick = (key, label) => h("label", { className: "check" },
     h("input", { type: "checkbox", checked: opts[key], on: { change: (e) => { opts[key] = e.target.checked; } } }), label);
 
+  // Copying, unlike the rest, saves no file. The menu closes on the click, so the outcome shows in
+  // a note under the Download button for a few seconds (the Notebook panel's status may be off screen).
+  const note = $("eln-notice");
+  let noteTimer = 0;
+  const copyForEln = async () => {
+    close(true);
+    const { ok, text } = await copyEntry(true);
+    note.replaceChildren(h("p", { className: ok ? "" : "error" }, text));
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { note.hidden = true; }, ok ? 4000 : 8000);
+  };
+
   menu.replaceChildren(
+    h("button", { type: "button", className: "menu-item", attrs: { role: "menuitem" }, on: { click: copyForEln } },
+      "Copy for ELN", h("span", { className: "menu-note" }, "Copies the notebook entry, to paste into the LabArchives ELN.")),
+    h("div", { className: "menu-sep" }),
     item("Overview chromatogram (PNG)", "As copied, at the size chosen in Overview.", (s) => downloadFigure(s, "overview", opts.hires ? 2 : 1)),
     item("Elution chromatogram (PNG)", "The figure the Elution section sets.", (s) => downloadFigure(s, "focus", opts.hires ? 2 : 1)),
     h("div", { className: "menu-sep" }),

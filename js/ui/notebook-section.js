@@ -82,8 +82,8 @@ export function mountNotebook(store) {
   };
 
   // ---- copying
-  async function copyBlock(btn, withImages) {
-    const status = $("copy-status");
+  /** Puts the block on the clipboard; resolves { ok, text } with the sentence that says how it went. */
+  async function copyEntry(withImages) {
     try {
       const s = store.get();
       // the block shows the current figures and choices before it is read
@@ -110,22 +110,28 @@ export function mountNotebook(store) {
         if (!document.execCommand("copy")) throw new Error("copy refused");
         sel.removeAllRanges();
       }
-      flash(btn, true);
-      status.textContent = withImages
-        ? "Copied the block with both figures. Paste it into the notebook page."
-        : "Copied the block without the figures. Paste it, then copy each figure from its part.";
+      return {
+        ok: true,
+        text: withImages
+          ? "Copied the block with both figures. Paste it into the notebook page."
+          : "Copied the block without the figures. Paste it, then copy each figure from its part.",
+      };
     } catch (err) {
       console.error(err);
-      flash(btn, false);
-      status.textContent = "This browser blocked copying. Select the block in the Notebook part and copy it by hand.";
+      return { ok: false, text: "This browser blocked copying. Select the block in the Notebook part and copy it by hand." };
     }
+  }
+  async function copyBlock(btn, withImages) {
+    const { ok, text } = await copyEntry(withImages);
+    flash(btn, ok);
+    $("copy-status").textContent = text;
   }
   $("copy-block").addEventListener("click", (e) => copyBlock(e.currentTarget, true));
   $("copy-block-text").addEventListener("click", (e) => copyBlock(e.currentTarget, false));
 
   let lastTables = null;
   let lastFractions = null;
-  return function renderNotebook(s, before) {
+  const renderNotebook = function renderNotebook(s, before) {
     if (!s.run) return;
     if (changed(s, before, "run", "form")) renderWords(s);
     if (changed(s, before, "blockDirty")) $("block-dirty").hidden = !s.blockDirty;
@@ -139,4 +145,6 @@ export function mountNotebook(store) {
     lastFractions = fractions;
     if (changed(s, before, "run", "overview", "focus", "style")) scheduleFigures();
   };
+  renderNotebook.copyEntry = copyEntry; // the Download menu's Copy for ELN uses the same copy
+  return renderNotebook;
 }

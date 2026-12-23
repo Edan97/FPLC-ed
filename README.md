@@ -13,8 +13,8 @@ rows are marked in the tables; a row picked in a table is shaded on the figures.
 section, a click on a fraction also keeps it or lets it go. When the other end of a pick is out of view, a small
 link at the foot of the column goes there; nothing scrolls by itself. Notebook copies one block to paste into
 the lab notebook: the run, the method (buffer per inlet, the phases ticked), the kept fractions, both figures and
-a handling paragraph. The entry's header table (construct, lot, titre and so on) is not produced here. The Method part and its Copy as text show only the phases ticked under Phases in the notebook. Downloads
-(PNGs, CSVs, the method and run log) are in the top bar's Download menu.
+a handling paragraph. The entry's header table (construct, lot, titre and so on) is not produced here. The Method part and its Copy as text show only the phases ticked under Phases in the notebook. The top bar's Download menu has
+Copy for ELN (the same block with both figures as Copy for notebook, for LabArchives) and the downloads (PNGs, CSVs, the method and run log).
 
 BDB. When BDB answers at the site root above the page (it is asked once a run is loaded), the top bar and the
 Notebook panel offer Share to BDB and Save to account (a draft only you see), as gel-ed does. Each sends the export

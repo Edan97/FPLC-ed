@@ -93,14 +93,15 @@ window.addEventListener("drop", (e) => e.preventDefault());
 
 // ------------------------------------------------------------------ the parts of the page
 
+const notebook = mountNotebook(store);
 const renders = [
   mountShell(store),
   mountRun(store, { chooseFile, openRun }),
   mountFigurePanels(store),
   mountMethod(store),
   mountFractions(store),
-  mountNotebook(store),
-  mountDownloads(store, { onStatus: setStatus }),
+  notebook,
+  mountDownloads(store, { onStatus: setStatus, copyEntry: notebook.copyEntry }),
   mountStage(store, { onStatus: setStatus }),
   mountBdb(store, { onStatus: setStatus, openBytes }),
 ];
