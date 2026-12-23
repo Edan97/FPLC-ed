@@ -320,6 +320,7 @@ export function methodTables(result, summary, buffers = {}) {
     return {
       name, kind,
       ran: !!ran,
+      logged: ran ?? null, // the run-log phase this matched, for picking it out of the summary
       // where it ran on the volume axis, for marking it on the chromatogram
       start: ran ? ran.start : null,
       end: ran ? ran.end : null,

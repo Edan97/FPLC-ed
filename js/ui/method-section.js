@@ -8,6 +8,11 @@ import { changed } from "../store.js";
 import { $, h, copyText } from "./dom.js";
 import { tablesOf, remember } from "./model.js";
 
+export const NONE = "No phases are ticked; tick one under Phases in the notebook to show it here.";
+
+/** The ticked phases with their index in the full list (figures and picks use that index). */
+export const shown = (tables) => tables.phases.map((p, i) => [p, i]).filter(([p]) => p.tick);
+
 export function mountMethod(store) {
   const inputs = new Map();
   const pickPhase = (i) => store.set((s) => (s.pickedPhase === i
@@ -16,7 +21,8 @@ export function mountMethod(store) {
 
   $("copy-method").addEventListener("click", (e) => {
     const s = store.get();
-    copyText(e.currentTarget, summaryText(s.summary, s.form.buffers).join("\n").trimEnd());
+    const logged = tablesOf(s).phases.filter((p) => p.tick && p.logged).map((p) => p.logged);
+    copyText(e.currentTarget, summaryText(s.summary, s.form.buffers, logged).join("\n").trimEnd());
   });
 
   function inlets(s) {
@@ -44,7 +50,12 @@ export function mountMethod(store) {
       const box = h("input", {
         type: "checkbox", checked: p.tick, disabled: !p.ran,
         attrs: { "aria-label": `${p.name} goes into the notebook` },
-        on: { change: (e) => store.set((x) => ({ ...x, ticks: { ...x.ticks, [i]: e.target.checked } })) },
+        // An unticked phase leaves the Method part, so a pick on it goes with it.
+        on: { change: (e) => store.set((x) => ({
+          ...x,
+          ticks: { ...x.ticks, [i]: e.target.checked },
+          ...(!e.target.checked && x.pickedPhase === i ? { pickedPhase: null, pickedFrom: null } : {}),
+        })) },
       });
       return h("li", { className: p.tick ? "" : "off", attrs: { "aria-current": String(s.pickedPhase === i) } },
         box,
@@ -55,7 +66,7 @@ export function mountMethod(store) {
 
   function summaryTable(s, tables) {
     const head = h("tr", {}, SUMMARY_COLUMNS.map((c, j) => h("th", { className: j === 2 || j === 3 ? "num" : "" }, c)));
-    const rows = tables.phases.map((p, i) => {
+    const rows = shown(tables).map(([p, i]) => {
       const c = p.summary;
       return h("tr", {
         className: p.tick ? "" : "off",
@@ -64,12 +75,18 @@ export function mountMethod(store) {
         on: { click: () => pickPhase(i) },
       }, [c.name, c.position, c.volume, c.flow, c.inlet, c.outlet].map((v, j) => h("td", { className: j === 2 || j === 3 ? "num" : "" }, v)));
     });
+    $("summary-table").parentElement.hidden = !rows.length;
     $("summary-table").tHead.replaceChildren(head);
     $("summary-table").tBodies[0].replaceChildren(...rows);
   }
 
   function phaseTables(s, tables) {
-    $("phase-tables").replaceChildren(...tables.phases.map((p, i) => {
+    const list = shown(tables);
+    if (!list.length) {
+      $("phase-tables").replaceChildren(h("p", { className: "part-note" }, NONE));
+      return;
+    }
+    $("phase-tables").replaceChildren(...list.map(([p, i]) => {
       const rows = [...p.programmed.map((r) => [...r, false]), ...p.ranRows.map((r) => [...r, true])];
       return h("section", { className: "phase-table", id: `phase-${i}`, attrs: { "aria-current": String(s.pickedPhase === i) } },
         h("h4", {}, p.name, h("span", { className: "kind" }, !p.ran ? `${p.kind || "phase"}, not run` : p.kind === p.name ? "" : p.kind)),

@@ -357,8 +357,11 @@ export function fractionRows(summary) {
   }));
 }
 
-/** Plain-text lab-book block: inlets, fractions, then each phase. */
-export function summaryText(summary, buffers = {}) {
+/**
+ * Plain-text lab-book block: inlets, fractions, then each phase. shown, when given, is the list
+ * of summary phases to include (the ticked ones); the rest are left out of the text.
+ */
+export function summaryText(summary, buffers = {}, shown = null) {
   const lines = ["INLETS USED"];
   for (const i of summary.inlets) lines.push(`  ${inletLine(i, buffers)}`);
   const rows = fractionRows(summary);
@@ -369,7 +372,9 @@ export function summaryText(summary, buffers = {}) {
     lines.push("", "FRACTIONS", fmt(cols), ...rows.map((r) => fmt(cols.map((c) => r[c]))));
   }
   lines.push("", "PHASES");
-  summary.phases.forEach((ph, n) => {
+  const phases = shown ? summary.phases.filter((ph) => shown.includes(ph)) : summary.phases;
+  if (!phases.length) lines.push("No phases ticked.", "");
+  phases.forEach((ph, n) => {
     lines.push(`${n + 1}. ${phaseHeader(ph)}`);
     for (const l of phaseLines(ph, buffers)) lines.push(`     ${l}`);
     lines.push("");

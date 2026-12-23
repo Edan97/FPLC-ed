@@ -222,7 +222,7 @@ export function mountStage(store, { onStatus }) {
         return row && { el: row, centre: true, label: `${fractionsOf(s)[s.pickedFraction]?.name} in the fraction table ↓` };
       }
       if (s.pickedPhase != null) {
-        const row = $("summary-table").tBodies[0].rows[s.pickedPhase];
+        const row = [...$("summary-table").tBodies[0].rows].find((r) => r.dataset.pick === String(s.pickedPhase));
         return row && { el: row, centre: true, label: `${tablesOf(s).phases[s.pickedPhase]?.name} in the method ↓` };
       }
       return null;
