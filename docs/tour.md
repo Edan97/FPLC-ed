@@ -71,8 +71,8 @@ In this order. The first is for a page with no run, and the second takes its pla
    - Words: Each fraction's area is derived for every recorded wavelength, less a morphological baseline (UNICORN's default) unless you choose another; the dashed line under the A280 trace. The UV path length is read from the export.
    - Points at: `[data-section="fractions"] .group`, with the page on the fractions section.
 
-9. Kept fractions and their roles
-   - Words: Tick the fractions you took; only those go into the notebook block and to BDB, each with a role: product, flow-through or other. While Fractions is chosen, a click on a fraction in either figure keeps it or lets it go.
+9. Retained fractions and their roles
+   - Words: Tick the fractions you took; only those go into the notebook block and to BDB, each with a role: product, flow-through or other. While Fractions is chosen, a click on a fraction in either figure retains it or lets it go.
    - Points at: `#part-fractions`, with the page on the fractions section.
 
 10. Target protein
@@ -81,7 +81,7 @@ In this order. The first is for a page with no run, and the second takes its pla
    - Shown: only when BDB answers, and not on the example run.
 
 11. The notebook block
-   - Words: The run, method, kept fractions, both figures and the handling paragraph, as they will be pasted. Edit it here; Copy for notebook, in the panel, takes it with both figures in one go.
+   - Words: The run, method, retained fractions, both figures and the handling paragraph, as they will be pasted. Edit it here; Copy for notebook, in the panel, takes it with both figures in one go.
    - Points at: `#part-notebook`, with the page on the notebook section.
 
 12. Share or save
@@ -94,8 +94,8 @@ same file. The first step has no counter and its Next is off until a run is load
 
 ## Where the owner is asked to look
 
-- Two things a new user is likely to get wrong have a step of their own: kept fractions and their roles (only
-  the kept ones go into the block and to BDB, and a click on a figure keeps or lets go a fraction while
+- Two things a new user is likely to get wrong have a step of their own: retained fractions and their roles (only
+  the retained ones go into the block and to BDB, and a click on a figure retains or lets go a fraction while
   Fractions is the chosen section) and Share or save (sharing publishes to the lab, saving keeps a private
   draft, and nothing is sent until one is pressed). Runs in one file is the third trap, shown only when the
   file holds several runs.

@@ -260,7 +260,7 @@ export function buildBlock(doc, m) {
   root.append(el(doc, "h3", "A. Purification chromatogram"));
   root.append(figure(doc, m.figures.overview, "Chromatogram of the whole run", m.figures.omitted));
   if (m.kept.rows.length) {
-    root.append(el(doc, "h3", "Fractions kept"));
+    root.append(el(doc, "h3", "Fractions retained"));
     root.append(table(doc, m.kept.head, m.kept.rows));
     if (m.keptNote) root.append(el(doc, "p", m.keptNote));
   }

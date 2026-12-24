@@ -121,7 +121,7 @@ test("sections come in her order and numbering", () => {
   assert.ok(html.startsWith("<h2>1. Purification Run</h2>"), "no header table above the run");
   assert.equal(heads.indexOf("3. Results") > heads.indexOf("Column CIP"), true);
   const results = heads.slice(heads.indexOf("3. Results"));
-  assert.deepEqual(results, ["3. Results", "A. Purification chromatogram", "Fractions kept", "B. Elution profile (zoomed in view)", "4. Desalting"]);
+  assert.deepEqual(results, ["3. Results", "A. Purification chromatogram", "Fractions retained", "B. Elution profile (zoomed in view)", "4. Desalting"]);
   const bare = filled();
   bare.form.handling = "Pooled {fractions}.";
   const bareHeads = [...blockHtml(buildBlock(doc, assembleModel(bare))).matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);

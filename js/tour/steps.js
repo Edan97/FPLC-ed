@@ -53,8 +53,8 @@ export const STEPS = [
   },
   {
     id: "kept", selector: "#part-fractions", view: { section: "fractions" },
-    title: "Kept fractions and their roles",
-    text: "Tick the fractions you took; only those go into the notebook block and to BDB, each with a role: product, flow-through or other. While Fractions is chosen, a click on a fraction in either figure keeps it or lets it go.",
+    title: "Retained fractions and their roles",
+    text: "Tick the fractions you took; only those go into the notebook block and to BDB, each with a role: product, flow-through or other. While Fractions is chosen, a click on a fraction in either figure retains it or lets it go.",
   },
   {
     id: "target", selector: "#target-group", view: { section: "fractions" },
@@ -64,7 +64,7 @@ export const STEPS = [
   {
     id: "notebook", selector: "#part-notebook", view: { section: "notebook" },
     title: "The notebook block",
-    text: "The run, method, kept fractions, both figures and the handling paragraph, as they will be pasted. Edit it here; Copy for notebook, in the panel, takes it with both figures in one go.",
+    text: "The run, method, retained fractions, both figures and the handling paragraph, as they will be pasted. Edit it here; Copy for notebook, in the panel, takes it with both figures in one go.",
   },
   {
     id: "share", selector: "#bdb-card", needs: "#bdb-actions", view: { section: "notebook" },

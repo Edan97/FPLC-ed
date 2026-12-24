@@ -374,7 +374,7 @@
 <p>
 <img width="800" alt="Chromatogram of the whole run" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
 </p>
-<h3>Fractions kept</h3>
+<h3>Fractions retained</h3>
 <table border="1">
 <tr>
 <th>Fraction</th>

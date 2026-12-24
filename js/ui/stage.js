@@ -143,7 +143,7 @@ export function mountStage(store, { onStatus }) {
     let head = `${v.toFixed(2)} ml${phase ? ` · ${phase.name}` : ""}`;
     const fr = fractionsOf(s);
     const fi = indexAt(fr, v);
-    if (fi !== -1) head += ` · ${fr[fi].name}${fr[fi].kept ? ", kept" : ""}`;
+    if (fi !== -1) head += ` · ${fr[fi].name}${fr[fi].kept ? ", retained" : ""}`;
     const rows = f.geom.panels.map((pn) => {
       const c = pn.curve;
       const val = c.amplitude[nearestIndex(c.volume, v)];

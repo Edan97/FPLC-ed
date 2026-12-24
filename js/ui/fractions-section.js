@@ -80,11 +80,11 @@ export function mountFractions(store) {
       return;
     }
     const cols = columns(s, fractions);
-    table.tHead.replaceChildren(headRow(["Kept", "Role", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 2 : -1))));
+    table.tHead.replaceChildren(headRow(["Retained", "Role", ...cols.map((c) => c.label)], cols.map((c, j) => (c.num ? j + 2 : -1))));
     table.tBodies[0].replaceChildren(...fractions.map((f, i) => {
       const box = h("input", {
         type: "checkbox", checked: f.kept,
-        attrs: { "aria-label": `Keep fraction ${f.name}` },
+        attrs: { "aria-label": `Retain fraction ${f.name}` },
         on: {
           click: (e) => e.stopPropagation(),
           change: (e) => store.set((x) => ({ ...x, kept: { ...x.kept, [i]: e.target.checked }, pickedFraction: i, pickedFrom: "fractions" })),
@@ -134,8 +134,8 @@ export function mountFractions(store) {
       $("fraction-note").textContent = notes(s, fractions);
       const kept = fractions.filter((f) => f.kept).length;
       $("kept-note").textContent = fractions.keptByDefault
-        ? `${kept} of ${fractions.length} kept. The elution fractions start kept.`
-        : `${kept} of ${fractions.length} kept. With more than ${MAX_DEFAULT_KEPT} elution fractions none starts kept.`;
+        ? `${kept} of ${fractions.length} retained. The elution fractions start retained.`
+        : `${kept} of ${fractions.length} retained. With more than ${MAX_DEFAULT_KEPT} elution fractions none starts retained.`;
     }
     lastFractions = fractions;
   };

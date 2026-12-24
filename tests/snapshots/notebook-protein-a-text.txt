@@ -122,7 +122,7 @@ A. Purification chromatogram
 
 [Chromatogram of the whole run: see the image]
 
-Fractions kept
+Fractions retained
 
 Fraction	Phase	Volume (ml)	Size (ml)	Intake	Max A280 (mAU)	A280 area (mAU·ml)	A214 area (mAU·ml)
 3.A.2	Elution 1 pH 3.4	10.69–11.69	1.00	B1 (20 mM citric acid pH 3.4)	1	0	0
